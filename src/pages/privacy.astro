@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="隐私政策 - 梯子迷"
+  description="梯子迷（tizimi.pro）隐私政策说明：静态站点不收集个人注册账号、密码或订阅链接。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '隐私政策', url: '/privacy/' }]}
+>
+  <section class="legal-page">
+    <div class="container legal-inner">
+      <span class="section-eyebrow">隐私与数据</span>
+      <h1>隐私政策</h1>
+      <p>梯子迷（tizimi.pro）为纯静态内容与本地工具站点，不提供用户注册登录功能，也不收集、存储或上传您的个人身份信息、手机号、邮箱或私人订阅链接。</p>
+      <h2>本地计算工具说明</h2>
+      <p>本站提供的套餐费用计算器、流量估算器、倍率换算器、每 GB 成本计算器与带宽换算器均在您的浏览器本地通过 JavaScript 实时运算，输入数值不会发送至任何远程服务器。</p>
+      <h2>外部链接说明</h2>
+      <p>当您点击前往各服务商官网或开源软件仓库（如 GitHub、Apple App Store）时，您将离开本站并受目标网站的隐私政策约束。</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .legal-inner { max-width: 820px; background: #FFFFFF; border: 1px solid var(--border-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 2.75rem); }
+  .legal-inner h2 { margin-top: 1.75rem; font-size: 1.25rem; }
+</style>

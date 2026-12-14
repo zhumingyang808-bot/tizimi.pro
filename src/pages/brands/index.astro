@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, getBrandEntryPlan } from '../../data/brands';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '全部品牌资料', url: '/brands/' },
+];
+---
+
+<BaseLayout
+  title="全部收录机场品牌数据库（30 家完整清单） - 梯子迷"
+  description="梯子迷收录的全部 30 家机场品牌标准化资料库，按编辑推荐顺序展示入门价格、流量额度、优惠码与官网入口。"
+  canonicalPath="/brands/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="section-eyebrow">品牌资料档案 · 共 {BRANDS.length} 家</span>
+      <h1>全部品牌资料数据库</h1>
+      <p class="page-lead">
+        前 6 名配备完整深度评测与独立索引；第 7–30 名保留标准化参数档案、套餐比价与官方注册入口。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>推荐序</th>
+              <th>品牌名称</th>
+              <th>类型</th>
+              <th>入门套餐</th>
+              <th>流量额度</th>
+              <th>优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => {
+              const entry = getBrandEntryPlan(b);
+              return (
+                <tr>
+                  <td class="tabular-nums"><strong>{String(b.rank).padStart(2, '0')}</strong></td>
+                  <td>
+                    <a href={`/brands/${b.slug}/`} style="font-weight:700">{b.name}</a>
+                  </td>
+                  <td>{b.featured ? <span class="tag tag-gold">重点深评</span> : <span class="tag">标准档案</span>}</td>
+                  <td class="tabular-nums">{entry ? `¥${entry.price}${entry.cycle === 'yearly' ? '/年' : entry.cycle === 'monthly' ? '/月' : '（一次性）'}` : '暂未披露'}</td>
+                  <td class="tabular-nums">{entry?.trafficGb ? `${entry.trafficGb} GB` : '暂未披露'}</td>
+                  <td>{b.coupon || '—'}</td>
+                  <td>
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                      <a href={`/brands/${b.slug}/`} class="btn btn-sm btn-secondary">详情</a>
+                      <a href={b.registerUrl} target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">官网</a>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .page-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin-bottom: 0;
+  }
+</style>

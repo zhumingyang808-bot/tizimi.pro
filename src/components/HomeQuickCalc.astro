@@ -1,0 +1,269 @@
+---
+---
+
+<div class="quick-calc" id="home-quick-calc">
+  <div class="qc-head">
+    <div>
+      <span class="tag tag-gold">首页交互工具</span>
+      <h3 class="qc-title">每 GB 成本与周期费用即时测算</h3>
+    </div>
+    <button type="button" class="btn btn-sm btn-secondary" id="qc-reset">重置</button>
+  </div>
+
+  <div class="qc-grid">
+    <div class="qc-inputs">
+      <label class="qc-field">
+        <span>套餐实付金额（元）</span>
+        <input type="number" id="qc-price" value="20" min="0" step="0.1" />
+      </label>
+      <label class="qc-field">
+        <span>套餐标称流量（GB）</span>
+        <input type="number" id="qc-traffic" value="120" min="1" step="1" />
+      </label>
+      <label class="qc-field">
+        <span>计费周期</span>
+        <select id="qc-months">
+          <option value="1" selected>月付（1 个月）</option>
+          <option value="3">季付（3 个月）</option>
+          <option value="6">半年付（6 个月）</option>
+          <option value="12">年付（12 个月）</option>
+        </select>
+      </label>
+      <label class="qc-field">
+        <span>节点平均倍率</span>
+        <input type="number" id="qc-mult" value="1" min="0.1" step="0.1" />
+      </label>
+    </div>
+
+    <div class="qc-output">
+      <div class="qc-metric">
+        <span class="qc-metric-label">折算月均支出</span>
+        <strong class="qc-metric-val tabular-nums" id="qc-out-monthly">¥20.00 / 月</strong>
+      </div>
+      <div class="qc-metric">
+        <span class="qc-metric-label">倍率后实际可用</span>
+        <strong class="qc-metric-val tabular-nums" id="qc-out-realgb">120.0 GB</strong>
+      </div>
+      <div class="qc-metric">
+        <span class="qc-metric-label">每 GB 实际成本</span>
+        <strong class="qc-metric-val tabular-nums" id="qc-out-cpg">¥0.17 / GB</strong>
+      </div>
+      <div class="qc-bar-wrap">
+        <div class="qc-bar-label">
+          <span>成本参考区间</span>
+          <span id="qc-tier-label">经济均衡（≤ ¥0.20/GB）</span>
+        </div>
+        <div class="qc-bar-track">
+          <div class="qc-bar-fill" id="qc-bar-fill" style="width: 34%"></div>
+        </div>
+      </div>
+      <p class="qc-error" id="qc-error" hidden></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .quick-calc {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-card);
+    margin-bottom: 1.75rem;
+  }
+
+  .qc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .qc-title {
+    margin: 0.45rem 0 0;
+    font-size: 1.25rem;
+  }
+
+  .qc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 860px) {
+    .qc-grid {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .qc-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 520px) {
+    .qc-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .qc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .qc-field input,
+  .qc-field select {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-main);
+  }
+
+  .qc-output {
+    background: var(--blue-soft);
+    border: 1px solid rgba(36, 85, 230, 0.14);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .qc-metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .qc-metric-label {
+    font-size: 0.875rem;
+    color: var(--text-sub);
+  }
+
+  .qc-metric-val {
+    font-size: 1.2rem;
+    color: var(--blue-midnight);
+  }
+
+  .qc-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-bottom: 0.35rem;
+  }
+
+  .qc-bar-track {
+    height: 8px;
+    background: #DCE6F7;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .qc-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-royal), var(--gold));
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+
+  .qc-error {
+    margin: 0;
+    color: var(--danger-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  const qc = document.getElementById('home-quick-calc');
+  if (qc) {
+    const priceEl = document.getElementById('qc-price') as HTMLInputElement;
+    const trafficEl = document.getElementById('qc-traffic') as HTMLInputElement;
+    const monthsEl = document.getElementById('qc-months') as HTMLSelectElement;
+    const multEl = document.getElementById('qc-mult') as HTMLInputElement;
+    const outMonthly = document.getElementById('qc-out-monthly');
+    const outReal = document.getElementById('qc-out-realgb');
+    const outCpg = document.getElementById('qc-out-cpg');
+    const tierEl = document.getElementById('qc-tier-label');
+    const barEl = document.getElementById('qc-bar-fill');
+    const errEl = document.getElementById('qc-error');
+    const resetBtn = document.getElementById('qc-reset');
+
+    function calc() {
+      const price = Number(priceEl.value);
+      const traffic = Number(trafficEl.value);
+      const months = Number(monthsEl.value);
+      const mult = Number(multEl.value);
+
+      if (
+        !Number.isFinite(price) ||
+        !Number.isFinite(traffic) ||
+        !Number.isFinite(months) ||
+        !Number.isFinite(mult) ||
+        price < 0 ||
+        traffic <= 0 ||
+        months <= 0 ||
+        mult <= 0
+      ) {
+        if (errEl) {
+          errEl.textContent = '请输入有效的正数：流量、周期与倍率均需大于 0，金额不可为负数。';
+          errEl.hidden = false;
+        }
+        return;
+      }
+
+      if (errEl) errEl.hidden = true;
+      const monthlyCost = price / months;
+      const realGb = traffic / mult;
+      const cpg = monthlyCost / realGb;
+
+      if (outMonthly) outMonthly.textContent = `¥${monthlyCost.toFixed(2)} / 月`;
+      if (outReal) outReal.textContent = `${realGb.toFixed(1)} GB`;
+      if (outCpg) outCpg.textContent = `¥${cpg.toFixed(2)} / GB`;
+
+      let tier = '高单价专线/特殊档';
+      let pct = 85;
+      if (cpg <= 0.12) {
+        tier = '极低单价（≤ ¥0.12/GB）';
+        pct = 24;
+      } else if (cpg <= 0.22) {
+        tier = '经济均衡（≤ ¥0.22/GB）';
+        pct = 45;
+      } else if (cpg <= 0.4) {
+        tier = '常规中档（≤ ¥0.40/GB）';
+        pct = 66;
+      }
+      if (tierEl) tierEl.textContent = tier;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    [priceEl, trafficEl, monthsEl, multEl].forEach((el) => {
+      el?.addEventListener('input', calc);
+      el?.addEventListener('change', calc);
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      priceEl.value = '20';
+      trafficEl.value = '120';
+      monthsEl.value = '1';
+      multEl.value = '1';
+      calc();
+    });
+
+    calc();
+  }
+</script>

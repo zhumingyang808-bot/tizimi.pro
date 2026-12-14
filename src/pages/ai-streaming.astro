@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const taskRows = [
+  { task: 'ChatGPT / Claude / Gemini 网页与 API', bandwidth: '2–10 Mbps 即可', traffic: '每月 20–60GB', ipReq: '非受限地区原生/低风控 IP，建议固定地区节点' },
+  { task: 'YouTube 1080p 高清视频', bandwidth: '稳定 8–15 Mbps', traffic: '约 1.5–2.5 GB/小时', ipReq: '常规支持地区节点即可' },
+  { task: 'YouTube 4K / Netflix 4K HDR', bandwidth: '稳定 25–40 Mbps', traffic: '约 7 GB/小时', ipReq: '需节点支持对应流媒体非自制剧解锁' },
+  { task: 'TikTok / 跨境电商店铺运营', bandwidth: '10–25 Mbps', traffic: '每月 100–500GB', ipReq: '强依赖目标国静态住宅 IP 与纯净出口环境' },
+];
+---
+
+<BaseLayout
+  title="AI 与流媒体网络中心：ChatGPT、Gemini 与 Netflix 条件对照 - 梯子迷"
+  description="梯子迷 AI 与流媒体中心：对照不同 AI 工具与海外高清视频的带宽、流量消耗、IP 类型与地区条件。"
+  canonicalPath="/ai-streaming/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: 'AI与流媒体中心', url: '/ai-streaming/' }]}
+>
+  <section class="as-hero">
+    <div class="container">
+      <span class="section-eyebrow">场景化网络门槛对照</span>
+      <h1>AI 工具与海外流媒体中心</h1>
+      <p class="as-lead">
+        不同海外应用对出口地区、IP 纯净度与月度流量的要求差异极大，先看清任务门槛再选套餐，避免盲目买大流量或选错地区。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-title">三大核心场景专属网络画像</h2>
+      <div class="as-scenes-grid">
+        <article class="as-scene-card">
+          <div class="as-scene-art" aria-hidden="true">
+            <svg viewBox="0 0 280 120" fill="none">
+              <rect width="280" height="120" rx="12" fill="#EFF5FF"/>
+              <circle cx="215" cy="60" r="42" stroke="#2455E6" stroke-width="8" stroke-opacity="0.22"/>
+              <circle cx="215" cy="60" r="32" stroke="#C99B58" stroke-width="2"/>
+              <rect x="24" y="28" width="120" height="64" rx="8" fill="#FFFFFF" stroke="#CBD6E6"/>
+              <path d="M40 50H116M40 66H92" stroke="#10204A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="215" cy="60" r="10" fill="#2455E6"/>
+            </svg>
+          </div>
+          <span class="tag tag-gold">AI 对话与开发</span>
+          <h3>ChatGPT / Claude / Gemini</h3>
+          <p>对峰值带宽要求不高（2–10 Mbps 即可），核心痛点是地区合规与共享 IP 风控。务必避开香港节点并锁定单一稳定国家分组。</p>
+          <div class="as-meter"><span>月流量参考</span><strong>20–60 GB / 月</strong></div>
+        </article>
+
+        <article class="as-scene-card">
+          <div class="as-scene-art" aria-hidden="true">
+            <svg viewBox="0 0 280 120" fill="none">
+              <rect width="280" height="120" rx="12" fill="#FBF5EA"/>
+              <circle cx="215" cy="60" r="40" stroke="#C99B58" stroke-width="2.5"/>
+              <rect x="24" y="26" width="126" height="68" rx="8" fill="#10204A"/>
+              <circle cx="64" cy="56" r="12" fill="#83C9FA"/>
+              <path d="M44 82C44 74 52 70 64 70C76 70 84 74 84 82" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M100 46H132M100 60H126M100 74H118" stroke="#C99B58" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="tag">跨国视频会议</span>
+          <h3>Zoom / Teams / 协同办公</h3>
+          <p>音视频会议对瞬时丢包和抖动极度敏感，一旦晚高峰公网中转丢包便会出现声音断续或画面冻结，优先考虑 IPLC/IEPL 专线。</p>
+          <div class="as-meter"><span>月流量参考</span><strong>30–80 GB / 月</strong></div>
+        </article>
+
+        <article class="as-scene-card">
+          <div class="as-scene-art" aria-hidden="true">
+            <svg viewBox="0 0 280 120" fill="none">
+              <rect width="280" height="120" rx="12" fill="#10204A"/>
+              <circle cx="220" cy="60" r="44" stroke="#83C9FA" stroke-width="3" stroke-opacity="0.35"/>
+              <rect x="24" y="24" width="132" height="72" rx="8" fill="#173BB3" stroke="#83C9FA" stroke-opacity="0.5"/>
+              <polygon points="82,48 82,72 104,60" fill="#C99B58"/>
+              <path d="M180 86H205V72H225V58H248" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="tag">4K 超清影音</span>
+          <h3>YouTube / Netflix / Disney+</h3>
+          <p>1080P 约需 1.5–3GB/小时，4K HDR 高达 7GB/小时。大屏观影需 150GB–300GB 以上月付流量并核对非自制剧解锁能力。</p>
+          <div class="as-meter"><span>月流量参考</span><strong>120–300 GB+ / 月</strong></div>
+        </article>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 2.5rem;">常见 AI 与影音任务网络条件对照</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>使用任务</th>
+              <th>建议稳定带宽</th>
+              <th>流量消耗参考</th>
+              <th>IP 与地区核心要求</th>
+            </tr>
+          </thead>
+          <tbody>
+            {taskRows.map((r) => (
+              <tr>
+                <td><strong>{r.task}</strong></td>
+                <td class="tabular-nums">{r.bandwidth}</td>
+                <td class="tabular-nums">{r.traffic}</td>
+                <td>{r.ipReq}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="as-links-grid">
+        <a href="/guides/chatgpt-gemini-claude-network/" class="as-card">
+          <h3>ChatGPT、Gemini 与 Claude 网络使用条件</h3>
+          <p>解析常见风控报错、地区限制与浏览器环境排查。</p>
+          <span>阅读专题 →</span>
+        </a>
+        <a href="/guides/youtube-netflix-bandwidth-traffic/" class="as-card">
+          <h3>YouTube 与 Netflix 观看高清视频带宽和流量</h3>
+          <p>按每日观影时长反推月度所需流量档位。</p>
+          <span>阅读专题 →</span>
+        </a>
+        <a href="/guides/native-residential-datacenter-ip/" class="as-card">
+          <h3>原生 IP、住宅 IP 与机房 IP 区别</h3>
+          <p>为什么跨境电商与 TikTok 场景常需要静态住宅 IP。</p>
+          <span>阅读专题 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .as-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .as-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .as-scenes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    gap: 1.25rem;
+  }
+
+  .as-scene-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .as-scene-art svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .as-scene-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .as-scene-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+    line-height: 1.65;
+  }
+
+  .as-meter {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .as-meter span {
+    color: var(--text-sub);
+  }
+
+  .as-meter strong {
+    color: var(--blue-midnight);
+  }
+
+  .as-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .as-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+  .as-card:hover {
+    border-color: var(--blue-royal);
+  }
+  .as-card h3 {
+    font-size: 1.1rem;
+  }
+  .as-card p {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+  }
+  .as-card span {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+</style>

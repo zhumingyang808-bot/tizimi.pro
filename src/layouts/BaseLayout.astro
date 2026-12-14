@@ -1,0 +1,131 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  noindexReason?: string;
+  pageType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  structuredData?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogImage = '/images/og-default.webp',
+  noindex = false,
+  pageType = 'website',
+  breadcrumbs = [],
+  structuredData = [],
+} = Astro.props;
+
+const isEnvIndexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
+const robotsContent =
+  !isEnvIndexable
+    ? 'noindex, nofollow'
+    : noindex
+    ? 'noindex, follow'
+    : 'index, follow';
+
+const normalizedPath = canonicalPath.endsWith('/') || canonicalPath.includes('.')
+  ? canonicalPath
+  : `${canonicalPath}/`;
+const canonicalUrl = `https://tizimi.pro${normalizedPath}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `https://tizimi.pro${ogImage}`;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': 'https://tizimi.pro/#organization',
+  name: '梯子迷',
+  url: 'https://tizimi.pro/',
+  logo: 'https://tizimi.pro/icons/logo-mark.svg',
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': 'https://tizimi.pro/#website',
+  url: 'https://tizimi.pro/',
+  name: '梯子迷',
+  inLanguage: 'zh-CN',
+  publisher: { '@id': 'https://tizimi.pro/#organization' },
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name,
+          item: b.url.startsWith('http') ? b.url : `https://tizimi.pro${b.url}`,
+        })),
+      }
+    : null;
+
+const allSchemas = [
+  orgSchema,
+  websiteSchema,
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...structuredData,
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+    <meta property="og:type" content={pageType} />
+    <meta property="og:site_name" content="梯子迷" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">跳至主要内容</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+  </body>
+</html>

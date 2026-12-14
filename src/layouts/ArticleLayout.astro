@@ -1,0 +1,670 @@
+---
+import BaseLayout, { type BreadcrumbItem } from './BaseLayout.astro';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  category: string;
+  publishedAt: string;
+  updatedAt: string;
+  readingMinutes: number;
+  summary: string;
+  keyTakeaway: string;
+  canonicalPath: string;
+  breadcrumbs: BreadcrumbItem[];
+  headings: HeadingItem[];
+  faqs?: FaqItem[];
+  prevLink?: { title: string; href: string } | null;
+  nextLink?: { title: string; href: string } | null;
+  relatedLinks?: { title: string; href: string }[];
+}
+
+const {
+  title,
+  description,
+  category,
+  publishedAt,
+  updatedAt,
+  readingMinutes,
+  summary,
+  keyTakeaway,
+  canonicalPath,
+  breadcrumbs,
+  headings,
+  faqs = [],
+  prevLink = null,
+  nextLink = null,
+  relatedLinks = [],
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+  inLanguage: 'zh-CN',
+  mainEntityOfPage: `https://tizimi.pro${canonicalPath}`,
+  publisher: { '@id': 'https://tizimi.pro/#organization' },
+};
+
+const schemas: Record<string, unknown>[] = [articleSchema];
+if (faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${title} - 梯子迷`}
+  description={description}
+  canonicalPath={canonicalPath}
+  pageType="article"
+  breadcrumbs={breadcrumbs}
+  structuredData={schemas}
+>
+  <div class="read-progress-track" aria-hidden="true">
+    <div class="read-progress-bar" id="read-progress-bar"></div>
+  </div>
+
+  <article class="article-shell">
+    <header class="article-header">
+      <div class="container article-header-inner article-header-flex">
+        <div class="article-header-copy">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            {breadcrumbs.map((b, i) => (
+              <span>
+                {i > 0 && <span class="bc-sep">/</span>}
+                {i === breadcrumbs.length - 1 ? (
+                  <span aria-current="page">{b.name}</span>
+                ) : (
+                  <a href={b.url}>{b.name}</a>
+                )}
+              </span>
+            ))}
+          </nav>
+
+          <div class="article-cat-row">
+            <span class="tag tag-gold">{category}</span>
+            <span class="article-meta-text">发布：{publishedAt}</span>
+            <span class="article-meta-text">更新：{updatedAt}</span>
+            <span class="article-meta-text">预计阅读：约 {readingMinutes} 分钟</span>
+          </div>
+
+          <h1 class="article-h1">{title}</h1>
+          <p class="article-summary">{summary}</p>
+        </div>
+
+        <div class="article-cover-emblem" aria-hidden="true">
+          <svg viewBox="0 0 220 160" fill="none">
+            <rect width="220" height="160" rx="16" fill="#EFF5FF" stroke="#E3E9F2"/>
+            <circle cx="136" cy="80" r="56" stroke="#2455E6" stroke-width="10" stroke-opacity="0.16"/>
+            <circle cx="136" cy="80" r="44" stroke="#2455E6" stroke-width="3"/>
+            <circle cx="136" cy="80" r="50" stroke="#C99B58" stroke-width="1.5" stroke-dasharray="60 260"/>
+            <path d="M96 106H118V90H136V74H158" stroke="#10204A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="158" cy="74" r="4" fill="#C99B58"/>
+            <text x="20" y="34" fill="#2455E6" font-size="12" font-weight="700">{category}</text>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="container article-layout">
+      <div class="article-main">
+        <!-- Mobile Collapsible TOC -->
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>文章目录（点击展开）</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={`toc-d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <!-- Key Takeaway Box -->
+        <section class="takeaway-box" aria-label="核心结论">
+          <div class="takeaway-label">核心结论</div>
+          <p>{keyTakeaway}</p>
+        </section>
+
+        <!-- Main Prose -->
+        <div class="prose" id="article-prose">
+          <slot />
+        </div>
+
+        <!-- Article FAQs -->
+        {faqs.length > 0 && (
+          <section class="article-faq" aria-label="本文常见问题">
+            <h2>本文常见问题</h2>
+            <div class="af-list">
+              {faqs.map((f) => (
+                <details class="af-item">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Prev / Next -->
+        {(prevLink || nextLink) && (
+          <nav class="article-pager" aria-label="上下篇导航">
+            {prevLink ? (
+              <a href={prevLink.href} class="pager-card">
+                <span class="pager-dir">← 上一篇</span>
+                <strong>{prevLink.title}</strong>
+              </a>
+            ) : <div />}
+            {nextLink && (
+              <a href={nextLink.href} class="pager-card is-next">
+                <span class="pager-dir">下一篇 →</span>
+                <strong>{nextLink.title}</strong>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+
+      <!-- Sticky Right Sidebar -->
+      <aside class="article-sidebar" aria-label="文章目录与相关推荐">
+        {tocHeadings.length > 0 && (
+          <div class="sidebar-card toc-card">
+            <h2 class="sidebar-title">本文目录</h2>
+            <ul class="toc-list" id="desktop-toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-d${h.depth}`}>
+                  <a href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {relatedLinks.length > 0 && (
+          <div class="sidebar-card">
+            <h2 class="sidebar-title">延伸阅读</h2>
+            <ul class="related-list">
+              {relatedLinks.map((rl) => (
+                <li><a href={rl.href}>{rl.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="sidebar-card sidebar-tools">
+          <h2 class="sidebar-title">配套工具</h2>
+          <p>需要测算单 GB 成本或对比多周期总价？</p>
+          <a href="/tools/" class="btn btn-sm btn-secondary" style="width:100%">打开费用与流量计算器</a>
+        </div>
+      </aside>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="返回顶部" hidden>↑ 顶部</button>
+  </article>
+</BaseLayout>
+
+<style>
+  .read-progress-track {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 85;
+  }
+
+  .read-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue-royal), var(--gold));
+    transition: width 0.08s linear;
+  }
+
+  .article-header {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .article-header-inner {
+    max-width: 920px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+  }
+
+  .bc-sep {
+    margin-inline: 0.3rem;
+    color: var(--border-strong);
+  }
+
+  .article-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .article-meta-text {
+    font-size: 0.82rem;
+    color: var(--text-sub);
+  }
+
+  .article-h1 {
+    font-size: var(--text-article-h1);
+    color: var(--blue-midnight);
+    margin-bottom: 0.85rem;
+  }
+
+  .article-summary {
+    font-size: 1.05rem;
+    color: var(--text-sub);
+    margin-bottom: 0;
+    max-width: 72ch;
+  }
+
+  .article-header-flex {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .article-header-copy {
+    min-width: 0;
+  }
+
+  .article-cover-emblem {
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .article-header-flex {
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 2.5rem;
+    }
+
+    .article-cover-emblem {
+      display: block;
+    }
+
+    .article-cover-emblem svg {
+      width: 220px;
+      height: auto;
+      display: block;
+    }
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 800px) 280px;
+      justify-content: center;
+      gap: 3rem;
+    }
+  }
+
+  .article-main {
+    min-width: 0;
+  }
+
+  .mobile-toc {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .mobile-toc summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-toc ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-toc {
+      display: none;
+    }
+  }
+
+  .takeaway-box {
+    background: var(--gold-bg);
+    border: 1px solid rgba(201, 155, 88, 0.45);
+    border-left: 4px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 2rem;
+  }
+
+  .takeaway-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold-text);
+    margin-bottom: 0.35rem;
+  }
+
+  .takeaway-box p {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 0.98rem;
+  }
+
+  .prose {
+    font-size: var(--text-body);
+    line-height: 1.82;
+    color: var(--text-main);
+  }
+
+  .prose :global(h2) {
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-line);
+  }
+
+  .prose :global(h3) {
+    font-size: 1.18rem;
+    margin-top: 1.65rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.35rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.45rem;
+  }
+
+  .prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.2rem;
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue-royal);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+  }
+
+  .prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.92rem;
+    display: block;
+    overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-sm);
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border-line);
+    text-align: left;
+  }
+
+  .prose :global(th) {
+    background: var(--surface-muted);
+    font-weight: 600;
+  }
+
+  .prose :global(pre) {
+    background: var(--blue-midnight);
+    color: #F8FAFD;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-muted);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  .prose :global(pre code) {
+    background: transparent;
+    padding: 0;
+  }
+
+  .article-faq {
+    margin-top: 2.75rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-line);
+  }
+
+  .af-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .af-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1.15rem;
+  }
+
+  .af-item summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .af-item p {
+    margin: 0.65rem 0 0;
+    color: var(--text-sub);
+    font-size: 0.94rem;
+  }
+
+  .article-pager {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .article-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .pager-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: var(--text-main);
+  }
+
+  .pager-card.is-next {
+    text-align: right;
+  }
+
+  .pager-dir {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+  }
+
+  /* Sidebar */
+  .article-sidebar {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .article-sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 20px);
+    }
+  }
+
+  .sidebar-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.15rem;
+  }
+
+  .sidebar-title {
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-line);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .toc-d3 {
+    padding-left: 0.85rem;
+  }
+
+  .toc-list a {
+    color: var(--text-sub);
+    display: block;
+    padding: 0.2rem 0;
+  }
+
+  .toc-list a.is-current,
+  .toc-list a:hover {
+    color: var(--blue-royal);
+    font-weight: 600;
+  }
+
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+  }
+
+  .sidebar-tools p {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    margin-bottom: 0.85rem;
+  }
+
+  .back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.5rem;
+    z-index: 80;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    background: var(--blue-midnight);
+    color: #FFFFFF;
+    border: 1px solid rgba(201, 155, 88, 0.5);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+  }
+</style>
+
+<script>
+  const bar = document.getElementById('read-progress-bar');
+  const topBtn = document.getElementById('back-to-top');
+
+  function onScroll() {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+    if (topBtn) topBtn.hidden = window.scrollY < 480;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Highlight active TOC heading
+  const tocLinks = document.querySelectorAll('#desktop-toc-list a');
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            tocLinks.forEach((a) => {
+              a.classList.toggle('is-current', a.getAttribute('data-toc-slug') === id);
+            });
+          }
+        });
+      },
+      { rootMargin: '-90px 0px -65% 0px' }
+    );
+    document.querySelectorAll('#article-prose h2, #article-prose h3').forEach((h) => observer.observe(h));
+  }
+</script>

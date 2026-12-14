@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="信息纠错 - 梯子迷"
+  description="如发现品牌套餐价格变动、优惠码失效或客户端版本更新，欢迎核对梯子迷纠错流程。"
+  canonicalPath="/corrections/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '信息纠错', url: '/corrections/' }]}
+>
+  <section class="legal-page">
+    <div class="container legal-inner">
+      <span class="section-eyebrow">数据维护</span>
+      <h1>信息纠错与字段核对</h1>
+      <p>由于机场套餐价格、流量配额、优惠码有效期及客户端官方版本会不定期调整，梯子迷建立了常态化的价格与参数核对机制：</p>
+      <ul>
+        <li><strong>价格与优惠码冲突：</strong>当同一品牌在不同时段出现调价或优惠码变更时，我们将核实最新结算口径并同步更新全部关联页面（首页、排行榜、对比表、品牌详情页）。</li>
+        <li><strong>已记录的信息差异说明：</strong>部分品牌（如 EdgeNova、速界等）在不同入口或说明中的优惠码差异，已在对应品牌档案页的备注栏中如实注明，提示用户在结算页核验。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .legal-inner { max-width: 820px; background: #FFFFFF; border: 1px solid var(--border-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 2.75rem); }
+  .legal-inner ul { padding-left: 1.25rem; display: grid; gap: 0.65rem; color: var(--text-sub); }
+</style>

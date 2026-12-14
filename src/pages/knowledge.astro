@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const concepts = [
+  {
+    title: '中转线路与 IPLC / IEPL 专线',
+    desc: '普通直连、国内BGP中转与内网专线（IPLC/IEPL）在链路稳定性、晚高峰丢包率与带宽成本上的核心区别。',
+    href: '/guides/iplc-iepl-relay-difference/',
+  },
+  {
+    title: '原生 IP、住宅 IP 与机房 IP',
+    desc: '决定 Netflix、TikTok、ChatGPT 与跨境电商后台风控的关键 IP 属性拆解。',
+    href: '/guides/native-residential-datacenter-ip/',
+  },
+  {
+    title: '机场流量倍率怎么看？',
+    desc: '1 倍、1.5 倍、2 倍甚至 0.5 倍节点如何计算真实可用流量与每 GB 实际支出。',
+    href: '/guides/traffic-multiplier-cost/',
+  },
+  {
+    title: '月付、年付与不限时套餐差异',
+    desc: '按使用频率与风险承受能力选择周期订阅还是一次性储备流量包。',
+    href: '/guides/monthly-yearly-onetime-plans/',
+  },
+];
+---
+
+<BaseLayout
+  title="网络知识中心：专线架构、IP类型与协议原理 - 梯子迷"
+  description="梯子迷网络知识中心：通过原创网络结构图与通俗专题，解析 IPLC/IEPL 专线、原生住宅 IP、流量倍率与订阅机制。"
+  canonicalPath="/knowledge/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '网络知识中心', url: '/knowledge/' }]}
+>
+  <section class="kn-hero">
+    <div class="container">
+      <span class="section-eyebrow">底层传输与网络原理</span>
+      <h1>网络知识中心</h1>
+      <p class="kn-lead">
+        用通俗语言拆解本地客户端、分流规则、中转/专线入口与海外出口 IP 的完整链路，帮你避开营销术语陷阱。
+      </p>
+    </div>
+  </section>
+
+  <!-- Original Network Architecture Diagram -->
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-title">一次跨境请求是怎么完成转发的？</h2>
+      <div class="arch-diagram-box">
+        <svg viewBox="0 0 960 230" fill="none" role="img" aria-label="客户端到目标服务的代理传输结构图">
+          <rect width="960" height="230" rx="16" fill="#FFFFFF"/>
+          <!-- Node 1 -->
+          <rect x="28" y="55" width="165" height="115" rx="12" fill="#EFF5FF" stroke="#2455E6" stroke-width="1.5"/>
+          <text x="110" y="96" text-anchor="middle" fill="#10204A" font-size="16" font-weight="700">1. 本地客户端</text>
+          <text x="110" y="122" text-anchor="middle" fill="#52627A" font-size="12">Clash / 小火箭 / v2rayN</text>
+          <text x="110" y="144" text-anchor="middle" fill="#2455E6" font-size="12">规则分流：直连或代理</text>
+          <!-- Arrow 1 -->
+          <path d="M198 112H248" stroke="#C99B58" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="248,106 260,112 248,118" fill="#C99B58"/>
+          <!-- Node 2 -->
+          <rect x="265" y="55" width="185" height="115" rx="12" fill="#F8FAFD" stroke="#173BB3" stroke-width="1.5"/>
+          <text x="357" y="96" text-anchor="middle" fill="#10204A" font-size="16" font-weight="700">2. 国内接入入口</text>
+          <text x="357" y="122" text-anchor="middle" fill="#52627A" font-size="12">BGP 多线 / 三网优化</text>
+          <text x="357" y="144" text-anchor="middle" fill="#52627A" font-size="12">决定本地运营商连接质量</text>
+          <!-- Arrow 2 -->
+          <path d="M455 112H505" stroke="#C99B58" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="505,106 517,112 505,118" fill="#C99B58"/>
+          <!-- Node 3 -->
+          <rect x="522" y="55" width="185" height="115" rx="12" fill="#10204A"/>
+          <text x="614" y="96" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">3. 跨境传输通道</text>
+          <text x="614" y="122" text-anchor="middle" fill="#83C9FA" font-size="12">公网中转 vs IEPL/IPLC 专线</text>
+          <text x="614" y="144" text-anchor="middle" fill="#E2BA78" font-size="12">影响晚高峰波动与丢包率</text>
+          <!-- Arrow 3 -->
+          <path d="M712 112H752" stroke="#C99B58" stroke-width="2.5" stroke-linecap="round"/>
+          <polygon points="752,106 764,112 752,118" fill="#C99B58"/>
+          <!-- Node 4 -->
+          <rect x="768" y="55" width="165" height="115" rx="12" fill="#FBF5EA" stroke="#C99B58" stroke-width="1.5"/>
+          <text x="850" y="96" text-anchor="middle" fill="#10204A" font-size="16" font-weight="700">4. 落地出口 IP</text>
+          <text x="850" y="122" text-anchor="middle" fill="#52627A" font-size="12">机房 / 原生 / 住宅家宽</text>
+          <text x="850" y="144" text-anchor="middle" fill="#8A6229" font-size="12">决定 AI 与流媒体可用性</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-alt">
+    <div class="container">
+      <h2 class="section-title">核心网络知识专题</h2>
+      <div class="kn-grid">
+        {concepts.map((c) => (
+          <a href={c.href} class="kn-card">
+            <h3>{c.title}</h3>
+            <p>{c.desc}</p>
+            <span>阅读专题 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .kn-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .kn-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .arch-diagram-box {
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    background: #FFFFFF;
+    box-shadow: var(--shadow-subtle);
+  }
+  .arch-diagram-box svg {
+    min-width: 720px;
+    width: 100%;
+    height: auto;
+  }
+  .section-alt {
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+  }
+  .kn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .kn-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+  .kn-card:hover {
+    border-color: var(--blue-royal);
+  }
+  .kn-card h3 {
+    font-size: 1.1rem;
+  }
+  .kn-card p {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+  }
+  .kn-card span {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+</style>

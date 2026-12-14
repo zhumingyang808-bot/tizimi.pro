@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="风险避坑专题：机场停运信号与长期预付成本分析 - 梯子迷"
+  description="梯子迷风险避坑中心：识别机场跑路与停运前兆，分析购买多年套餐的真实预付风险与止损策略。"
+  canonicalPath="/risk/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '风险避坑', url: '/risk/' }]}
+>
+  <section class="rk-hero">
+    <div class="container">
+      <span class="section-eyebrow">消费风控 · 理性决策</span>
+      <h1>风险避坑与长期预付分析</h1>
+      <p class="rk-lead">
+        购买网络订阅服务本质上是预付未来数月或数年的服务使用权。控制单次预付金额、分散备用渠道，比单纯追求超低折算单价更重要。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container rk-grid">
+      <a href="/guides/airport-shutdown-risk-signals/" class="rk-card">
+        <span class="tag tag-gold">风险专题 01</span>
+        <h2>如何判断机场存在停运风险？购买前需要注意的信号</h2>
+        <p>梳理异常超低价多年包、工单长期失联、节点大规模下线与频繁更换支付通道等常见风险信号。</p>
+        <span>阅读全文 →</span>
+      </a>
+      <a href="/guides/multi-year-plan-caution/" class="rk-card">
+        <span class="tag tag-gold">风险专题 02</span>
+        <h2>为什么购买多年套餐需要谨慎？长期预付成本分析</h2>
+        <p>用具体金额模型对比“月付试错 + 轻量年付”与“一次性大额多年付”的真实盈亏平衡点。</p>
+        <span>阅读全文 →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rk-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .rk-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .rk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .rk-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .rk-card:hover {
+    border-color: var(--blue-royal);
+    box-shadow: var(--shadow-card);
+  }
+  .rk-card h2 {
+    margin: 0;
+    font-size: 1.22rem;
+  }
+  .rk-card p {
+    margin: 0;
+    color: var(--text-sub);
+    font-size: 0.94rem;
+  }
+  .rk-card span:last-child {
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+</style>

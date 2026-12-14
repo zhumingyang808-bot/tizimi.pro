@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build outputs & Astro cache
+dist/
+dist-prod/
+.astro/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Audit reports, temporary screenshots & local caches
+reports/
+.cache/
+*.tmp
+*.bak
+
+# Internal raw brand files & private notes
+*机场品牌信息*.txt
+*.private.*
+NEXT_TASK.md

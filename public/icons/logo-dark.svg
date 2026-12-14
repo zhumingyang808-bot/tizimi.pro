@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 44" fill="none" role="img" aria-label="梯子迷">
+  <defs>
+    <linearGradient id="tzm-ld-gold" x1="22" y1="7" x2="39" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7C687"/>
+      <stop offset="100%" stop-color="#C99B58"/>
+    </linearGradient>
+  </defs>
+  <circle cx="22" cy="22" r="16.5" stroke="rgba(131,201,250,0.16)" stroke-width="4.5"/>
+  <path d="M35.5 13.2A16.2 16.2 0 1 0 37.8 24.5" stroke="#83C9FA" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M29.8 8.9A15.4 15.4 0 0 1 37.1 20.4" stroke="url(#tzm-ld-gold)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M13 30.2H19.8V24.6H25.6V19H32.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.6 19H32.5" stroke="url(#tzm-ld-gold)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="32.5" cy="19" r="2.3" fill="url(#tzm-ld-gold)"/>
+  <text x="50" y="29.5" fill="#FFFFFF" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="22.5" font-weight="800" letter-spacing="1.2">梯子迷</text>
+</svg>

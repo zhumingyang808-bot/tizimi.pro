@@ -1,0 +1,507 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS, getBrandEntryPlan } from '../data/brands';
+
+const brandToolData = BRANDS.map((b) => {
+  const entry = getBrandEntryPlan(b);
+  return {
+    id: b.id,
+    name: b.name,
+    slug: b.slug,
+    rank: b.rank,
+    price: entry ? entry.price : null,
+    cycle: entry ? entry.cycle : null,
+    trafficGb: entry?.trafficGb ?? null,
+    lineType: b.lineType || '暂未披露',
+    coupon: b.coupon || '暂无',
+    registerUrl: b.registerUrl,
+  };
+});
+---
+
+<BaseLayout
+  title="实用工具箱：费用计算、流量估算、倍率换算与品牌对比 - 梯子迷"
+  description="梯子迷实用工具箱：提供套餐费用计算器、每月流量估算器、流量倍率换算器、每GB成本计算器、品牌自由对比工具与带宽速度换算器。"
+  canonicalPath="/tools/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '实用工具箱', url: '/tools/' }]}
+>
+  <section class="tools-hero">
+    <div class="container">
+      <span class="section-eyebrow">纯本地实时运算 · 零外部接口依赖</span>
+      <h1>梯子迷六大实用工具箱</h1>
+      <p class="tools-lead">
+        所有测算均在浏览器本地实时完成，帮助你快速核对年付折算月均、倍率后的实际可用流量以及不同使用场景下的真实每 GB 成本。
+      </p>
+      <div class="tools-jump">
+        <a href="#cost-calc" class="btn btn-sm btn-secondary">01 套餐费用</a>
+        <a href="#traffic-calc" class="btn btn-sm btn-secondary">02 流量估算</a>
+        <a href="#mult-calc" class="btn btn-sm btn-secondary">03 倍率换算</a>
+        <a href="#cpg-calc" class="btn btn-sm btn-secondary">04 每GB成本</a>
+        <a href="#brand-compare-tool" class="btn btn-sm btn-secondary">05 品牌对比</a>
+        <a href="#bw-calc" class="btn btn-sm btn-secondary">06 带宽换算</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container tools-stack">
+      <!-- 01 套餐费用计算器 -->
+      <article class="tool-panel" id="cost-calc">
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 01</span>
+            <h2>套餐费用计算器（月 / 季 / 半年 / 年付）</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t1-reset">重置</button>
+        </div>
+        <div class="tp-grid">
+          <div class="tp-form">
+            <label>月付价格（元）<input type="number" id="t1-m" value="20" min="0" step="0.1" /></label>
+            <label>季付价格（元）<input type="number" id="t1-q" value="58" min="0" step="0.1" /></label>
+            <label>半年付价格（元）<input type="number" id="t1-h" value="110" min="0" step="0.1" /></label>
+            <label>年付价格（元）<input type="number" id="t1-y" value="109" min="0" step="0.1" /></label>
+          </div>
+          <div class="tp-result" id="t1-out"></div>
+        </div>
+        <p class="tp-note">计算说明：分别将各周期实付总额除以对应月数（1、3、6、12），直观比较长期付款的月均折算差异与全年累计支出。</p>
+      </article>
+
+      <!-- 02 每月流量估算器 -->
+      <article class="tool-panel" id="traffic-calc">
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 02</span>
+            <h2>每月流量估算器</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t2-reset">重置</button>
+        </div>
+        <div class="tp-grid">
+          <div class="tp-form">
+            <label>每日网页与 AI 使用（小时）<input type="number" id="t2-web" value="3" min="0" max="24" step="0.5" /></label>
+            <label>每日 1080p 视频（小时）<input type="number" id="t2-hd" value="1" min="0" max="24" step="0.5" /></label>
+            <label>每日 4K 超清视频（小时）<input type="number" id="t2-uhd" value="0" min="0" max="24" step="0.5" /></label>
+            <label>每月额外文件下载（GB）<input type="number" id="t2-dl" value="10" min="0" step="1" /></label>
+          </div>
+          <div class="tp-result" id="t2-out"></div>
+        </div>
+        <p class="tp-note">计算口径：网页/AI 约 0.08 GB/小时，1080p 视频约 2.0 GB/小时，4K 视频约 7.0 GB/小时，按 30 天汇总并预留 15% 冗余。</p>
+      </article>
+
+      <!-- 03 流量倍率换算器 -->
+      <article class="tool-panel" id="mult-calc">
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 03</span>
+            <h2>流量倍率换算器</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t3-reset">重置</button>
+        </div>
+        <div class="tp-grid">
+          <div class="tp-form">
+            <label>套餐总流量（GB）<input type="number" id="t3-gb" value="150" min="1" step="1" /></label>
+            <label>节点流量倍率（例如 1、1.5、2、0.5）<input type="number" id="t3-mult" value="1.5" min="0.1" step="0.1" /></label>
+          </div>
+          <div class="tp-result" id="t3-out"></div>
+        </div>
+        <p class="tp-note">计算公式：理论实际可用流量 = 套餐总流量 ÷ 节点倍率。高倍率节点会加速消耗配额，低倍率（如 0.5x）则可延长可用额度。</p>
+      </article>
+
+      <!-- 04 每GB成本计算器 -->
+      <article class="tool-panel" id="cpg-calc">
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 04</span>
+            <h2>每 GB 成本计算器</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t4-reset">重置</button>
+        </div>
+        <div class="tp-grid">
+          <div class="tp-form">
+            <label>套餐实付金额（元）<input type="number" id="t4-price" value="25" min="0" step="0.1" /></label>
+            <label>套餐标称流量（GB）<input type="number" id="t4-cap" value="150" min="1" step="1" /></label>
+            <label>个人实际月消耗（GB）<input type="number" id="t4-used" value="80" min="1" step="1" /></label>
+          </div>
+          <div class="tp-result" id="t4-out"></div>
+        </div>
+        <p class="tp-note">区分“标称每 GB 单价”与“按个人实际消耗折算的有效单价”，避免买到用不完的大流量包却产生更高的实际单价。</p>
+      </article>
+
+      <!-- 05 品牌自由对比工具 -->
+      <article class="tool-panel" id="brand-compare-tool" data-brands={JSON.stringify(brandToolData)}>
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 05</span>
+            <h2>品牌自由对比工具（勾选 2–4 家）</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t5-reset">清空选择</button>
+        </div>
+        <div class="brand-picker" id="t5-picker">
+          {brandToolData.map((b, idx) => (
+            <label class="bp-chip">
+              <input type="checkbox" class="t5-cb" value={b.id} checked={idx < 3} />
+              <span>{String(b.rank).padStart(2, '0')} {b.name}</span>
+            </label>
+          ))}
+        </div>
+        <div class="table-scroll" style="margin-top:1rem">
+          <table>
+            <thead id="t5-head"></thead>
+            <tbody id="t5-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 06 带宽与下载速度换算器 -->
+      <article class="tool-panel" id="bw-calc">
+        <div class="tp-head">
+          <div>
+            <span class="tag tag-gold">工具 06</span>
+            <h2>带宽与下载速度换算器</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" id="t6-reset">重置</button>
+        </div>
+        <div class="tp-grid">
+          <div class="tp-form">
+            <label>标称带宽（Mbps）<input type="number" id="t6-mbps" value="200" min="0.1" step="1" /></label>
+            <label>待下载文件大小（GB）<input type="number" id="t6-size" value="5" min="0.01" step="0.5" /></label>
+          </div>
+          <div class="tp-result" id="t6-out"></div>
+        </div>
+        <p class="tp-note">换算关系：1 字节 (Byte) = 8 比特 (bit)，理论最大下载速度 (MB/s) = Mbps ÷ 8；实际受网络协议开销影响通常按 85% 折算。</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tools-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .tools-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+  }
+  .tools-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .tools-stack {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .tool-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-subtle);
+  }
+  .tp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .tp-head h2 {
+    margin: 0.4rem 0 0;
+    font-size: 1.28rem;
+  }
+  .tp-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 820px) {
+    .tp-grid {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+  .tp-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.9rem;
+  }
+  .tp-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .tp-form input {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.96rem;
+    background: var(--bg-main);
+  }
+  .tp-result {
+    background: var(--blue-soft);
+    border: 1px solid rgba(36, 85, 230, 0.14);
+    border-radius: var(--radius-md);
+    padding: 1.15rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  :global(.tr-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+  }
+  :global(.tr-row strong) {
+    color: var(--blue-midnight);
+    font-size: 1.08rem;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.tr-bar) {
+    height: 8px;
+    background: #DCE6F7;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  :global(.tr-bar-fill) {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-royal), var(--gold));
+    border-radius: 99px;
+  }
+  :global(.tr-err) {
+    color: var(--danger-text);
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .tp-note {
+    margin: 1rem 0 0;
+    font-size: 0.84rem;
+    color: var(--text-sub);
+  }
+  .brand-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    max-height: 180px;
+    overflow-y: auto;
+    padding: 0.75rem;
+    background: var(--bg-main);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-sm);
+  }
+  .bp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: 4px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  function safeNum(id: string): number {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (!el || el.value.trim() === '') return NaN;
+    return Number(el.value);
+  }
+
+  // Tool 01: Cost Calc
+  function updateT1() {
+    const out = document.getElementById('t1-out');
+    if (!out) return;
+    const m = safeNum('t1-m'), q = safeNum('t1-q'), h = safeNum('t1-h'), y = safeNum('t1-y');
+    if ([m, q, h, y].some((v) => !Number.isFinite(v) || v < 0)) {
+      out.innerHTML = '<div class="tr-err">请输入大于或等于 0 的有效金额。</div>';
+      return;
+    }
+    const items = [
+      { label: '月付折算月均', val: m, total12: m * 12 },
+      { label: '季付折算月均', val: q / 3, total12: q * 4 },
+      { label: '半年付折算月均', val: h / 6, total12: h * 2 },
+      { label: '年付折算月均', val: y / 12, total12: y },
+    ];
+    out.innerHTML = items
+      .map(
+        (it) => `<div class="tr-row"><span>${it.label}</span><strong>¥${it.val.toFixed(2)}/月（年总 ¥${it.total12.toFixed(0)}）</strong></div>`
+      )
+      .join('');
+  }
+  ['t1-m', 't1-q', 't1-h', 't1-y'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateT1));
+  document.getElementById('t1-reset')?.addEventListener('click', () => {
+    (document.getElementById('t1-m') as HTMLInputElement).value = '20';
+    (document.getElementById('t1-q') as HTMLInputElement).value = '58';
+    (document.getElementById('t1-h') as HTMLInputElement).value = '110';
+    (document.getElementById('t1-y') as HTMLInputElement).value = '109';
+    updateT1();
+  });
+  updateT1();
+
+  // Tool 02: Traffic Estimator
+  function updateT2() {
+    const out = document.getElementById('t2-out');
+    if (!out) return;
+    const web = safeNum('t2-web'), hd = safeNum('t2-hd'), uhd = safeNum('t2-uhd'), dl = safeNum('t2-dl');
+    if ([web, hd, uhd, dl].some((v) => !Number.isFinite(v) || v < 0)) {
+      out.innerHTML = '<div class="tr-err">时长与下载量不可为负数或空值。</div>';
+      return;
+    }
+    const baseGb = (web * 0.08 + hd * 2.0 + uhd * 7.0) * 30 + dl;
+    const recGb = baseGb * 1.15;
+    const pct = Math.min(100, (recGb / 300) * 100);
+    out.innerHTML = `
+      <div class="tr-row"><span>月度基础消耗估算</span><strong>${baseGb.toFixed(1)} GB / 月</strong></div>
+      <div class="tr-row"><span>建议选购套餐档位（含15%冗余）</span><strong>${Math.ceil(recGb)} GB / 月</strong></div>
+      <div class="tr-bar"><div class="tr-bar-fill" style="width:${pct.toFixed(0)}%"></div></div>
+    `;
+  }
+  ['t2-web', 't2-hd', 't2-uhd', 't2-dl'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateT2));
+  document.getElementById('t2-reset')?.addEventListener('click', () => {
+    (document.getElementById('t2-web') as HTMLInputElement).value = '3';
+    (document.getElementById('t2-hd') as HTMLInputElement).value = '1';
+    (document.getElementById('t2-uhd') as HTMLInputElement).value = '0';
+    (document.getElementById('t2-dl') as HTMLInputElement).value = '10';
+    updateT2();
+  });
+  updateT2();
+
+  // Tool 03: Multiplier Calc
+  function updateT3() {
+    const out = document.getElementById('t3-out');
+    if (!out) return;
+    const gb = safeNum('t3-gb'), mult = safeNum('t3-mult');
+    if (!Number.isFinite(gb) || !Number.isFinite(mult) || gb <= 0 || mult <= 0) {
+      out.innerHTML = '<div class="tr-err">套餐流量与倍率均必须大于 0。</div>';
+      return;
+    }
+    const real = gb / mult;
+    const ratio = Math.min(100, (real / gb) * 100);
+    out.innerHTML = `
+      <div class="tr-row"><span>理论实际可用流量</span><strong>${real.toFixed(1)} GB</strong></div>
+      <div class="tr-row"><span>有效流量留存比例</span><strong>${((real / gb) * 100).toFixed(0)}%</strong></div>
+      <div class="tr-bar"><div class="tr-bar-fill" style="width:${ratio.toFixed(0)}%"></div></div>
+    `;
+  }
+  ['t3-gb', 't3-mult'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateT3));
+  document.getElementById('t3-reset')?.addEventListener('click', () => {
+    (document.getElementById('t3-gb') as HTMLInputElement).value = '150';
+    (document.getElementById('t3-mult') as HTMLInputElement).value = '1.5';
+    updateT3();
+  });
+  updateT3();
+
+  // Tool 04: Cost Per GB Calc
+  function updateT4() {
+    const out = document.getElementById('t4-out');
+    if (!out) return;
+    const price = safeNum('t4-price'), cap = safeNum('t4-cap'), used = safeNum('t4-used');
+    if (!Number.isFinite(price) || !Number.isFinite(cap) || !Number.isFinite(used) || price < 0 || cap <= 0 || used <= 0) {
+      out.innerHTML = '<div class="tr-err">金额不可为负，套餐流量与实际消耗需大于 0。</div>';
+      return;
+    }
+    const nominal = price / cap;
+    const effective = price / Math.min(cap, used);
+    out.innerHTML = `
+      <div class="tr-row"><span>标称每 GB 单价</span><strong>¥${nominal.toFixed(3)} / GB</strong></div>
+      <div class="tr-row"><span>按实际消耗折算单价</span><strong>¥${effective.toFixed(3)} / GB</strong></div>
+      <div class="tr-row"><span>流量利用率</span><strong>${Math.min(100, (used / cap) * 100).toFixed(1)}%</strong></div>
+    `;
+  }
+  ['t4-price', 't4-cap', 't4-used'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateT4));
+  document.getElementById('t4-reset')?.addEventListener('click', () => {
+    (document.getElementById('t4-price') as HTMLInputElement).value = '25';
+    (document.getElementById('t4-cap') as HTMLInputElement).value = '150';
+    (document.getElementById('t4-used') as HTMLInputElement).value = '80';
+    updateT4();
+  });
+  updateT4();
+
+  // Tool 05: Brand Free Compare
+  const t5Root = document.getElementById('brand-compare-tool');
+  if (t5Root) {
+    const brandList = JSON.parse(t5Root.getAttribute('data-brands') || '[]');
+    const t5Head = document.getElementById('t5-head');
+    const t5Body = document.getElementById('t5-body');
+    const cbs = Array.from(document.querySelectorAll('.t5-cb')) as HTMLInputElement[];
+
+    function renderT5() {
+      if (!t5Head || !t5Body) return;
+      const pickedIds = cbs.filter((c) => c.checked).map((c) => c.value);
+      const chosen = brandList.filter((b: any) => pickedIds.includes(b.id));
+      if (chosen.length < 2) {
+        t5Head.innerHTML = '';
+        t5Body.innerHTML = '<tr><td colspan="4">请至少勾选 2 家品牌进行横向对比（最多 4 家）。</td></tr>';
+        return;
+      }
+      t5Head.innerHTML = `<tr><th>对比维度</th>${chosen.map((c: any) => `<th>${c.name}</th>`).join('')}</tr>`;
+      const rows = [
+        { k: '编辑推荐序', v: (c: any) => `第 ${String(c.rank).padStart(2, '0')} 名` },
+        { k: '入门价格', v: (c: any) => (c.price !== null ? `¥${c.price}` : '暂未披露') },
+        { k: '代表流量', v: (c: any) => (c.trafficGb ? `${c.trafficGb} GB` : '暂未披露') },
+        { k: '线路说明', v: (c: any) => c.lineType },
+        { k: '优惠码', v: (c: any) => c.coupon },
+        { k: '官方入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">官网</a>` },
+      ];
+      t5Body.innerHTML = rows
+        .map((r) => `<tr><td><strong>${r.k}</strong></td>${chosen.map((c: any) => `<td class="tabular-nums">${r.v(c)}</td>`).join('')}</tr>`)
+        .join('');
+    }
+
+    cbs.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const checkedCount = cbs.filter((c) => c.checked).length;
+        if (checkedCount > 4) {
+          cb.checked = false;
+          return;
+        }
+        renderT5();
+      });
+    });
+
+    document.getElementById('t5-reset')?.addEventListener('click', () => {
+      cbs.forEach((c) => (c.checked = false));
+      renderT5();
+    });
+
+    renderT5();
+  }
+
+  // Tool 06: Bandwidth Calc
+  function updateT6() {
+    const out = document.getElementById('t6-out');
+    if (!out) return;
+    const mbps = safeNum('t6-mbps'), size = safeNum('t6-size');
+    if (!Number.isFinite(mbps) || !Number.isFinite(size) || mbps <= 0 || size <= 0) {
+      out.innerHTML = '<div class="tr-err">带宽与文件大小均必须大于 0。</div>';
+      return;
+    }
+    const maxMBs = mbps / 8;
+    const realMBs = maxMBs * 0.85;
+    const seconds = (size * 1024) / realMBs;
+    const mins = Math.floor(seconds / 60);
+    const remSec = Math.round(seconds % 60);
+    out.innerHTML = `
+      <div class="tr-row"><span>理论峰值速度</span><strong>${maxMBs.toFixed(2)} MB/s</strong></div>
+      <div class="tr-row"><span>有效下载速度（按85%折算）</span><strong>${realMBs.toFixed(2)} MB/s</strong></div>
+      <div class="tr-row"><span>预计下载耗时</span><strong>${mins > 0 ? `${mins} 分 ` : ''}${remSec} 秒</strong></div>
+    `;
+  }
+  ['t6-mbps', 't6-size'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateT6));
+  document.getElementById('t6-reset')?.addEventListener('click', () => {
+    (document.getElementById('t6-mbps') as HTMLInputElement).value = '200';
+    (document.getElementById('t6-size') as HTMLInputElement).value = '5';
+    updateT6();
+  });
+  updateT6();
+</script>

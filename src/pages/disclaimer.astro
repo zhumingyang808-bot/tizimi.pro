@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="免责声明 - 梯子迷"
+  description="梯子迷（tizimi.pro）关于第三方服务、推广链接及网络环境差异的免责声明。"
+  canonicalPath="/disclaimer/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '免责声明', url: '/disclaimer/' }]}
+>
+  <section class="legal-page">
+    <div class="container legal-inner">
+      <span class="section-eyebrow">重要提示</span>
+      <h1>免责声明</h1>
+      <ul>
+        <li><strong>独立信息与商业链接说明：</strong>本站部分品牌官方入口包含推广合作参数（外链已标注 rel="sponsored"），但本站不直接运营任何机场或 VPN 服务，也不参与您的账号注册、充值或售后结算。</li>
+        <li><strong>网络体验差异：</strong>跨境网络访问质量高度受限于用户本地宽带运营商、所在地区、测试时段及目标平台风控策略，任何单一描述均不构成对全地区、全时段的长期承诺。</li>
+        <li><strong>消费风险提示：</strong>购买任何预付费网络服务前，请优先通过月付小额档位测试个人网络环境兼容性，谨慎评估多年大额预付风险。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .legal-inner { max-width: 820px; background: #FFFFFF; border: 1px solid var(--border-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 2.75rem); }
+  .legal-inner ul { padding-left: 1.25rem; display: grid; gap: 0.65rem; color: var(--text-sub); }
+</style>

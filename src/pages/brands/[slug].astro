@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, getBrandEntryPlan, type BrandRecord } from '../../data/brands';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const entry = getBrandEntryPlan(brand);
+const allPlans = [...brand.monthlyPlans, ...brand.yearlyPlans, ...brand.oneTimePlans];
+const alternatives = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 4);
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '全部品牌', url: '/brands/' },
+  { name: brand.name, url: `/brands/${brand.slug}/` },
+];
+---
+
+<BaseLayout
+  title={brand.featured ? `${brand.name}套餐价格、优惠码与参数档案（2026） - 梯子迷` : `${brand.name}品牌资料与套餐参数（2026） - 梯子迷`}
+  description={`${brand.name}（编辑推荐第 ${brand.rank} 名）：${brand.tagline}。集中查询月付、年付、一次性套餐参数、流量倍率、优惠码及官方入口。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  noindex={!brand.featured}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="brand-hero">
+    <div class="container brand-hero-grid">
+      <div>
+        <nav class="bc" aria-label="面包屑">
+          <a href="/">首页</a> / <a href="/brands/">品牌库</a> / <span>{brand.name}</span>
+        </nav>
+        <div class="bh-badges">
+          <span class="tag tag-gold">编辑推荐第 {String(brand.rank).padStart(2, '0')} 名</span>
+          {brand.featured ? <span class="tag">重点深评品牌</span> : <span class="tag">标准资料档案</span>}
+          {brand.coupon && <span class="tag">优惠码 {brand.coupon}</span>}
+        </div>
+        <h1>{brand.name}</h1>
+        <p class="bh-tagline">{brand.tagline}</p>
+        <p class="bh-desc">{brand.description}</p>
+        <div class="bh-actions">
+          <a href="#plans-section" class="btn btn-secondary">查看全部套餐</a>
+          <a
+            href={brand.registerUrl}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="btn btn-primary"
+          >
+            前往 {brand.name} 官网
+          </a>
+          {brand.reviewSlug && (
+            <a href={`/reviews/${brand.reviewSlug}/`} class="btn btn-gold">
+              阅读长篇深度评测 →
+            </a>
+          )}
+        </div>
+      </div>
+
+      <aside class="bh-summary-card">
+        <div class="bh-avatar" style={`background:${brand.accentColor}`}>{brand.name.slice(0, 1)}</div>
+        <dl class="bh-dl">
+          <div>
+            <dt>入门价格</dt>
+            <dd class="tabular-nums">{entry ? `¥${entry.price}${entry.cycle === 'yearly' ? '/年' : entry.cycle === 'monthly' ? '/月' : ''}` : '暂未披露'}</dd>
+          </div>
+          <div>
+            <dt>代表流量</dt>
+            <dd class="tabular-nums">{entry?.trafficGb ? `${entry.trafficGb} GB` : '暂未披露'}</dd>
+          </div>
+          <div>
+            <dt>线路类型</dt>
+            <dd>{brand.lineType || '暂未披露'}</dd>
+          </div>
+          <div>
+            <dt>优惠码</dt>
+            <dd>{brand.coupon || '暂未披露'}</dd>
+          </div>
+          <div>
+            <dt>开业年份</dt>
+            <dd>{brand.foundedYear || '暂未披露'}</dd>
+          </div>
+          <div>
+            <dt>资料更新</dt>
+            <dd>{brand.updatedAt}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-block" id="plans-section">
+    <div class="container brand-body-grid">
+      <div class="brand-main-col">
+        <h2>套餐价格与周期明细（月付 → 年付 → 一次性）</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>计费周期</th>
+                <th>实际付款</th>
+                <th>折算月均</th>
+                <th>流量额度</th>
+                <th>刷新周期</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              {allPlans.map((p) => (
+                <tr>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.cycle === 'monthly' ? '月付' : p.cycle === 'yearly' ? '年付' : p.cycle === 'oneTime' ? '一次性' : '定制'}</td>
+                  <td class="tabular-nums"><strong>¥{p.price}</strong></td>
+                  <td class="tabular-nums">{p.cycle === 'oneTime' ? '不适用' : p.monthlyEquivalent ? `¥${p.monthlyEquivalent}/月` : '暂未披露'}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未披露'}</td>
+                  <td>{p.cycle === 'oneTime' ? '不重置' : p.resetDays ? `每 ${p.resetDays} 天` : '暂未披露'}</td>
+                  <td>{p.note || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="brand-pros-cons">
+          <div class="bpc-card">
+            <h3>已知优势与特点</h3>
+            <ul>
+              {brand.advantages.map((a) => <li>{a}</li>)}
+            </ul>
+          </div>
+          <div class="bpc-card">
+            <h3>主要限制与注意事项</h3>
+            <ul>
+              {brand.limitations.map((l) => <li>{l}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <div class="brand-extra-info">
+          <h3>支持平台与技术参数</h3>
+          <ul>
+            <li><strong>支持系统：</strong>{brand.supportedPlatforms.join(' / ')}</li>
+            <li><strong>传输协议：</strong>{brand.protocols.length ? brand.protocols.join('、') : '暂未披露'}</li>
+            <li><strong>设备数量限制：</strong>{brand.deviceLimit || '暂未披露'}</li>
+            <li><strong>节点地区：</strong>{brand.regions.length ? brand.regions.join('、') : '暂未披露'}</li>
+            <li><strong>流媒体 / AI 说明：</strong>{[...brand.streaming, ...brand.aiSupport].join('、') || '暂未披露'}</li>
+          </ul>
+        </div>
+
+        <div class="brand-alt-section">
+          <h3>同类品牌对比参考</h3>
+          <div class="alt-grid">
+            {alternatives.map((alt) => {
+              const altEntry = getBrandEntryPlan(alt);
+              return (
+                <a href={`/brands/${alt.slug}/`} class="alt-card">
+                  <div class="alt-top">
+                    <strong>{alt.name}</strong>
+                    <span class="tag">第 {alt.rank} 名</span>
+                  </div>
+                  <p>{altEntry ? `¥${altEntry.price} · ${altEntry.trafficGb ? `${altEntry.trafficGb}GB` : '流量暂未披露'}` : '查看详情'}</p>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <aside class="brand-sticky-aside">
+        <div class="sticky-cta-box">
+          <h3>{brand.name} 快速入口</h3>
+          <p class="sticky-coupon">
+            优惠码：<strong>{brand.coupon || '暂无'}</strong>
+          </p>
+          {brand.couponNote && <p class="sticky-note">{brand.couponNote}</p>}
+          <a
+            href={brand.registerUrl}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="btn btn-primary"
+            style="width:100%"
+          >
+            前往 {brand.name} 官网
+          </a>
+          <a href="/compare/" class="btn btn-secondary" style="width:100%;margin-top:0.65rem">
+            与其他品牌横向对比
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+  }
+  .bc {
+    font-size: 0.84rem;
+    color: var(--text-sub);
+    margin-bottom: 0.9rem;
+  }
+  .brand-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    .brand-hero-grid {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+  .bh-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .bh-tagline {
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+  .bh-desc {
+    color: var(--text-sub);
+  }
+  .bh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .bh-summary-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+  }
+  .bh-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .bh-dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    margin: 0;
+  }
+  .bh-dl dt {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+  }
+  .bh-dl dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+  .brand-body-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .brand-body-grid {
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+    .brand-sticky-aside {
+      position: sticky;
+      top: calc(var(--header-height) + 20px);
+    }
+  }
+  .brand-pros-cons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 720px) {
+    .brand-pros-cons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .bpc-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+  .bpc-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.65rem;
+  }
+  .bpc-card ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.92rem;
+    color: var(--text-sub);
+    display: grid;
+    gap: 0.45rem;
+  }
+  .brand-extra-info {
+    margin-top: 2rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+  }
+  .brand-extra-info ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.94rem;
+  }
+  .brand-alt-section {
+    margin-top: 2rem;
+  }
+  .alt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+  .alt-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    color: inherit;
+  }
+  .alt-card:hover {
+    border-color: var(--blue-royal);
+  }
+  .alt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+  .alt-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-sub);
+  }
+  .sticky-cta-box {
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+    box-shadow: var(--shadow-card);
+  }
+  .sticky-coupon {
+    font-size: 0.92rem;
+    margin-bottom: 0.35rem;
+  }
+  .sticky-note {
+    font-size: 0.82rem;
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+  }
+</style>

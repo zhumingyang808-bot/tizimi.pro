@@ -1,0 +1,400 @@
+---
+import { ALL_PLANS } from '../data/plans';
+
+const monthlyRows = ALL_PLANS.filter((p) => p.cycle === 'monthly').slice(0, 12);
+const yearlyRows = ALL_PLANS.filter((p) => p.cycle === 'yearly');
+const oneTimeRows = ALL_PLANS.filter((p) => p.cycle === 'oneTime');
+
+const serializedPlans = JSON.stringify([...monthlyRows, ...yearlyRows, ...oneTimeRows]);
+---
+
+<div class="compare-widget" id="home-compare-widget" data-plans={serializedPlans}>
+  <div class="compare-toolbar">
+    <div class="cycle-tabs" role="tablist" aria-label="套餐周期切换">
+      <button type="button" class="cycle-tab is-active" data-cycle="monthly" role="tab" aria-selected="true">月付套餐</button>
+      <button type="button" class="cycle-tab" data-cycle="yearly" role="tab" aria-selected="false">年付套餐</button>
+      <button type="button" class="cycle-tab" data-cycle="oneTime" role="tab" aria-selected="false">一次性不限时</button>
+    </div>
+
+    <div class="compare-actions">
+      <span class="compare-hint" id="compare-selection-hint">勾选 2–4 个套餐进行横向对比（已选 0 个）</span>
+      <button type="button" class="btn btn-sm btn-secondary" id="compare-drawer-btn" disabled>横向对比</button>
+    </div>
+  </div>
+
+  <p class="cycle-notice" id="cycle-notice">
+    月付套餐按 30 天刷新周期展示；一次性不限时流量不计入月付均价排序。
+  </p>
+
+  <!-- Desktop Table -->
+  <div class="table-scroll compare-desktop-table">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">对比</th>
+          <th>品牌</th>
+          <th>套餐名称</th>
+          <th>首次支付</th>
+          <th>折算月均</th>
+          <th>可用流量</th>
+          <th>刷新周期</th>
+          <th>每GB参考成本</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="compare-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Mobile Cards -->
+  <div class="compare-mobile-cards" id="compare-mobile-cards"></div>
+
+  <!-- Inline Comparison Drawer -->
+  <div class="compare-panel" id="compare-panel" hidden>
+    <div class="compare-panel-head">
+      <h3>已选套餐横向对比</h3>
+      <button type="button" class="btn btn-sm btn-secondary" id="compare-clear-btn">清空重选</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead id="compare-matrix-head"></thead>
+        <tbody id="compare-matrix-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  .compare-widget {
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(0.85rem, 2.5vw, 1.75rem);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .compare-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .cycle-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    background: var(--bg-main);
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-line);
+  }
+
+  .cycle-tab {
+    min-height: 38px;
+    padding: 0.45rem 0.95rem;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .cycle-tab.is-active {
+    background: var(--blue-royal);
+    color: #FFFFFF;
+  }
+
+  .compare-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .compare-hint {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+  }
+
+  .cycle-notice {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+  }
+
+  .compare-desktop-table {
+    display: none;
+  }
+
+  .compare-mobile-cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 900px) {
+    .compare-desktop-table {
+      display: block;
+    }
+    .compare-mobile-cards {
+      display: none;
+    }
+  }
+
+  :global(.cm-card) {
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background: var(--bg-main);
+  }
+
+  :global(.cm-card-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  :global(.cm-card-grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  :global(.cm-label) {
+    color: var(--text-sub);
+    font-size: 0.75rem;
+    display: block;
+  }
+
+  .compare-panel {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--blue-soft);
+  }
+
+  .compare-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .compare-panel-head h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+</style>
+
+<script>
+  const root = document.getElementById('home-compare-widget');
+  if (root) {
+    const rootEl = root;
+    const allPlans = JSON.parse(rootEl.getAttribute('data-plans') || '[]');
+    const tbody = document.getElementById('compare-tbody');
+    const mobileCards = document.getElementById('compare-mobile-cards');
+    const hintEl = document.getElementById('compare-selection-hint');
+    const compareBtn = document.getElementById('compare-drawer-btn') as HTMLButtonElement | null;
+    const clearBtn = document.getElementById('compare-clear-btn');
+    const panel = document.getElementById('compare-panel');
+    const matrixHead = document.getElementById('compare-matrix-head');
+    const matrixBody = document.getElementById('compare-matrix-body');
+    const noticeEl = document.getElementById('cycle-notice');
+
+    let activeCycle = 'monthly';
+    const selectedIds = new Set<string>();
+
+    function updateHint() {
+      if (hintEl) {
+        hintEl.textContent = `勾选 2–4 个套餐进行横向对比（已选 ${selectedIds.size} 个）`;
+      }
+      if (compareBtn) {
+        compareBtn.disabled = selectedIds.size < 2;
+      }
+    }
+
+    function fmtTraffic(gb: number | null) {
+      return gb ? `${gb} GB` : '暂未披露';
+    }
+
+    function fmtReset(days: number | null, cycle: string) {
+      if (cycle === 'oneTime') return '不限时/不重置';
+      return days ? `每 ${days} 天` : '暂未披露';
+    }
+
+    function fmtCostPerGb(cost: number | null) {
+      return cost !== null ? `¥${cost.toFixed(2)}/GB` : '暂未披露';
+    }
+
+    function renderList() {
+      const rows = allPlans.filter((p: any) => p.cycle === activeCycle);
+      if (noticeEl) {
+        if (activeCycle === 'monthly') {
+          noticeEl.textContent = '月付套餐按 30 天刷新周期展示，部分品牌另有优惠码可在详情页查看。';
+        } else if (activeCycle === 'yearly') {
+          noticeEl.textContent = '年付套餐同时展示实际年付金额与折算月均参考，实际须按年一次性支付。';
+        } else {
+          noticeEl.textContent = '一次性不限时套餐无固定月刷新机制，不混入月付均价排名。';
+        }
+      }
+
+      if (tbody) {
+        tbody.innerHTML = rows
+          .map((p: any) => {
+            const checked = selectedIds.has(p.id) ? 'checked' : '';
+            const monthlyEq =
+              p.cycle === 'oneTime'
+                ? '不适用（一次性）'
+                : p.monthlyEquivalent
+                ? `¥${p.monthlyEquivalent}/月`
+                : '暂未披露';
+            return `
+              <tr>
+                <td><input type="checkbox" class="plan-select-cb" data-id="${p.id}" ${checked} aria-label="选择 ${p.brandName} ${p.name}" /></td>
+                <td><a href="/brands/${p.brandSlug}/" style="font-weight:600">${p.brandName}</a></td>
+                <td>${p.name}</td>
+                <td class="tabular-nums" style="font-weight:700;color:var(--blue-deep)">¥${p.price}${p.cycle === 'yearly' ? '/年' : p.cycle === 'monthly' ? '/月' : ''}</td>
+                <td class="tabular-nums">${monthlyEq}</td>
+                <td class="tabular-nums">${fmtTraffic(p.trafficGb)}</td>
+                <td>${fmtReset(p.resetDays, p.cycle)}</td>
+                <td class="tabular-nums">${fmtCostPerGb(p.costPerGb)}</td>
+                <td><a href="/brands/${p.brandSlug}/" class="btn btn-sm btn-secondary">详情</a></td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      if (mobileCards) {
+        mobileCards.innerHTML = rows
+          .map((p: any) => {
+            const checked = selectedIds.has(p.id) ? 'checked' : '';
+            const monthlyEq =
+              p.cycle === 'oneTime'
+                ? '一次性'
+                : p.monthlyEquivalent
+                ? `¥${p.monthlyEquivalent}/月`
+                : '暂未披露';
+            return `
+              <div class="cm-card">
+                <div class="cm-card-head">
+                  <label style="display:flex;align-items:center;gap:0.5rem;font-weight:600">
+                    <input type="checkbox" class="plan-select-cb" data-id="${p.id}" ${checked} />
+                    <span>${p.brandName} · ${p.name}</span>
+                  </label>
+                  <strong class="tabular-nums" style="color:var(--blue-royal)">¥${p.price}</strong>
+                </div>
+                <div class="cm-card-grid">
+                  <div><span class="cm-label">折算月均</span><span class="tabular-nums">${monthlyEq}</span></div>
+                  <div><span class="cm-label">可用流量</span><span class="tabular-nums">${fmtTraffic(p.trafficGb)}</span></div>
+                  <div><span class="cm-label">刷新周期</span><span>${fmtReset(p.resetDays, p.cycle)}</span></div>
+                  <div><span class="cm-label">每GB参考</span><span class="tabular-nums">${fmtCostPerGb(p.costPerGb)}</span></div>
+                </div>
+                <a href="/brands/${p.brandSlug}/" class="btn btn-sm btn-secondary" style="width:100%">查看品牌详情</a>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      rootEl.querySelectorAll('.plan-select-cb').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const target = e.target as HTMLInputElement;
+          const id = target.getAttribute('data-id') || '';
+          if (target.checked) {
+            if (selectedIds.size >= 4) {
+              target.checked = false;
+              return;
+            }
+            selectedIds.add(id);
+          } else {
+            selectedIds.delete(id);
+          }
+          // Sync desktop/mobile checkboxes
+          rootEl.querySelectorAll(`.plan-select-cb[data-id="${id}"]`).forEach((other) => {
+            (other as HTMLInputElement).checked = selectedIds.has(id);
+          });
+          updateHint();
+        });
+      });
+    }
+
+    function renderComparisonMatrix() {
+      if (!panel || !matrixHead || !matrixBody) return;
+      const chosen = allPlans.filter((p: any) => selectedIds.has(p.id));
+      if (chosen.length < 2) {
+        panel.hidden = true;
+        return;
+      }
+      panel.hidden = false;
+      matrixHead.innerHTML = `
+        <tr>
+          <th>对比维度</th>
+          ${chosen.map((c: any) => `<th>${c.brandName}（${c.name}）</th>`).join('')}
+        </tr>
+      `;
+      const metrics = [
+        { label: '首次实际支付', fn: (c: any) => `¥${c.price}` },
+        {
+          label: '折算月均',
+          fn: (c: any) =>
+            c.cycle === 'oneTime'
+              ? '一次性不限时'
+              : c.monthlyEquivalent
+              ? `¥${c.monthlyEquivalent}/月`
+              : '暂未披露',
+        },
+        { label: '可用流量', fn: (c: any) => fmtTraffic(c.trafficGb) },
+        { label: '每GB参考成本', fn: (c: any) => fmtCostPerGb(c.costPerGb) },
+        { label: '刷新周期', fn: (c: any) => fmtReset(c.resetDays, c.cycle) },
+        { label: '线路标注', fn: (c: any) => c.lineType || '暂未披露' },
+        { label: '优惠码', fn: (c: any) => c.coupon || '暂无' },
+        {
+          label: '详情与入口',
+          fn: (c: any) => `<a href="/brands/${c.brandSlug}/" class="btn btn-sm btn-primary">查看详情</a>`,
+        },
+      ];
+      matrixBody.innerHTML = metrics
+        .map(
+          (m) => `
+          <tr>
+            <td style="font-weight:600">${m.label}</td>
+            ${chosen.map((c: any) => `<td class="tabular-nums">${m.fn(c)}</td>`).join('')}
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    rootEl.querySelectorAll('.cycle-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeCycle = tab.getAttribute('data-cycle') || 'monthly';
+        rootEl.querySelectorAll('.cycle-tab').forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        renderList();
+      });
+    });
+
+    compareBtn?.addEventListener('click', renderComparisonMatrix);
+    clearBtn?.addEventListener('click', () => {
+      selectedIds.clear();
+      if (panel) panel.hidden = true;
+      updateHint();
+      renderList();
+    });
+
+    updateHint();
+    renderList();
+  }
+</script>

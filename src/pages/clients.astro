@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DeviceIllustration from '../components/DeviceIllustration.astro';
+import { CLIENTS } from '../data/clients';
+import { DEVICE_CARDS } from '../data/categories';
+---
+
+<BaseLayout
+  title="梯子软件与客户端中心（Windows / Mac / iOS / Android） - 梯子迷"
+  description="梯子迷客户端中心：对比 Clash Verge Rev、Shadowrocket、v2rayN、v2rayNG、FlClash、sing-box 与 Mihomo 平台兼容性、协议支持及官方渠道。"
+  canonicalPath="/clients/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '梯子软件中心', url: '/clients/' }]}
+>
+  <section class="cl-hero">
+    <div class="container">
+      <span class="section-eyebrow">客户端软件与底层核心</span>
+      <h1>梯子软件与设备适配中心</h1>
+      <p class="cl-lead">
+        清晰区分图形界面客户端与底层代理核心（Mihomo / sing-box），全部下载指引均指向官方可信仓库或正规应用商店。
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 Device Visual Cards -->
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-title">四大设备平台选购与配置入口</h2>
+      <div class="cl-dev-grid">
+        {DEVICE_CARDS.map((d) => (
+          <a href={d.href} class="cl-dev-card">
+            <DeviceIllustration device={d.id as 'windows' | 'macos' | 'iphone' | 'android'} />
+            <h3>{d.title}</h3>
+            <p>{d.summary}</p>
+            <span class="cl-dev-link">查看{d.title}教程 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Compatibility Matrix -->
+  <section class="section-block section-alt">
+    <div class="container">
+      <h2 class="section-title">主流客户端与核心兼容性矩阵</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>软件 / 核心名称</th>
+              <th>分类</th>
+              <th>支持系统</th>
+              <th>主要协议</th>
+              <th>上手难度</th>
+              <th>授权渠道</th>
+              <th>教程 / 官网</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CLIENTS.map((c) => (
+              <tr>
+                <td><strong>{c.name}</strong></td>
+                <td><span class="tag">{c.category}</span></td>
+                <td>{c.platforms.join(' / ')}</td>
+                <td>{c.protocols.join(', ')}</td>
+                <td>{c.difficulty}</td>
+                <td>{c.license}</td>
+                <td>
+                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                    {c.guideSlug && <a href={`/guides/${c.guideSlug}/`} class="btn btn-sm btn-secondary">教程</a>}
+                    <a href={c.officialUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">官网</a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cl-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .cl-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .cl-dev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .cl-dev-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+  .cl-dev-card:hover {
+    border-color: var(--blue-royal);
+    box-shadow: var(--shadow-card);
+  }
+  .cl-dev-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+  .cl-dev-card p {
+    font-size: 0.88rem;
+    color: var(--text-sub);
+  }
+  .cl-dev-link {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+  .section-alt {
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+  }
+</style>

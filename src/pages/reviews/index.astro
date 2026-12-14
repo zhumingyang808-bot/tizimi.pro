@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, FEATURED_BRANDS, getBrandEntryPlan } from '../../data/brands';
+import { getCollection } from 'astro:content';
+
+const reviews = await getCollection('reviews');
+---
+
+<BaseLayout
+  title="机场评测中心：六大重点品牌深度剖析与 30 家品牌检索 - 梯子迷"
+  description={`梯子迷机场评测中心：汇集${FEATURED_BRANDS.map((b) => b.name).join('、')}六大重点品牌深度评测报告，以及全部 ${BRANDS.length} 家收录品牌快速检索。`}
+  canonicalPath="/reviews/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '机场评测中心', url: '/reviews/' }]}
+>
+  <section class="rev-hero">
+    <div class="container">
+      <span class="section-eyebrow">独立评测与参数核查</span>
+      <h1>机场评测中心</h1>
+      <p class="rev-lead">
+        每篇深度评测均围绕真实套餐构成、每 GB 成本、3/6/12 个月总支出、限制条件与长期付款注意事项展开，不虚构测速数字与评分。
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 Featured Deep Reviews -->
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-title">六大重点品牌深度评测</h2>
+      <div class="rev-grid">
+        {FEATURED_BRANDS.map((brand) => {
+          const entry = getBrandEntryPlan(brand);
+          const matchedReview = reviews.find((r) => r.data.brandId === brand.id);
+          return (
+            <article class="rev-card">
+              <div class="rev-card-top">
+                <span class="tag tag-gold">第 {String(brand.rank).padStart(2, '0')} 名</span>
+                {brand.coupon && <span class="tag">优惠码 {brand.coupon}</span>}
+              </div>
+              <h3>{brand.name}</h3>
+              <p class="rev-sub">{brand.tagline}</p>
+              <div class="rev-metrics">
+                <span>入门：{entry ? `¥${entry.price}` : '暂未披露'}</span>
+                <span>流量：{entry?.trafficGb ? `${entry.trafficGb}GB` : '暂未披露'}</span>
+                <span>线路：{brand.lineType || '暂未披露'}</span>
+              </div>
+              <div class="rev-actions">
+                {matchedReview ? (
+                  <a href={`/reviews/${matchedReview.slug}/`} class="btn btn-sm btn-primary">阅读深度评测</a>
+                ) : (
+                  <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-primary">查看品牌档案</a>
+                )}
+                <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-secondary">套餐明细</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology + Brand Search -->
+  <section class="section-block section-alt">
+    <div class="container rev-split">
+      <div class="method-box">
+        <h2>梯子迷评测方法说明</h2>
+        <ul>
+          <li><strong>价格与流量可核查：</strong>全部套餐数值、刷新周期与优惠码均来自原始确认资料，如年付折算月均均同时标注实际年付总额。</li>
+          <li><strong>区分已知与暂未披露：</strong>对于未披露线路协议或设备上限的品牌，如实标注“暂未披露”，不使用演示数据填充。</li>
+          <li><strong>长期成本与风险并重：</strong>单篇评测均附带 3 个月、6 个月、12 个月周期支出对照及预付风险提示。</li>
+        </ul>
+      </div>
+
+      <div class="quick-lookup-box">
+        <h2>全部 {BRANDS.length} 家品牌快速检索</h2>
+        <input type="search" id="brand-quick-filter" placeholder="输入品牌名称或优惠码筛选…" class="lookup-input" />
+        <div class="lookup-list" id="brand-lookup-list">
+          {BRANDS.map((b) => (
+            <a href={`/brands/${b.slug}/`} class="lookup-item" data-search={`${b.name} ${b.coupon || ''}`.toLowerCase()}>
+              <span><strong>{String(b.rank).padStart(2, '0')}</strong> {b.name}</span>
+              <span class="lookup-meta">{b.coupon ? `码: ${b.coupon}` : '查看档案'}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rev-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .rev-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+  }
+  .rev-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .rev-card-top {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .rev-card h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .rev-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+  }
+  .rev-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    font-size: 0.84rem;
+    color: var(--blue-midnight);
+    font-weight: 600;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-main);
+    border-radius: var(--radius-sm);
+  }
+  .rev-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 0.6rem;
+  }
+  .section-alt {
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+  }
+  .rev-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media (min-width: 920px) {
+    .rev-split {
+      grid-template-columns: 1fr 1.15fr;
+    }
+  }
+  .method-box,
+  .quick-lookup-box {
+    background: var(--bg-main);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+  .method-box ul {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.75rem;
+    color: var(--text-sub);
+  }
+  .lookup-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.95rem;
+    margin-bottom: 0.9rem;
+  }
+  .lookup-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.5rem;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .lookup-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.75rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    color: var(--text-main);
+  }
+  .lookup-item:hover {
+    border-color: var(--blue-royal);
+  }
+  .lookup-meta {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+  }
+</style>
+
+<script>
+  const input = document.getElementById('brand-quick-filter') as HTMLInputElement | null;
+  const items = document.querySelectorAll('#brand-lookup-list .lookup-item');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((el) => {
+      const text = el.getAttribute('data-search') || '';
+      (el as HTMLElement).style.display = !q || text.includes(q) ? 'flex' : 'none';
+    });
+  });
+</script>

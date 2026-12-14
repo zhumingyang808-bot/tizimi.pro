@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="站内搜索 - 梯子迷"
+  description="搜索梯子迷收录的机场品牌、套餐价格、客户端教程、网络知识与故障排查文章。"
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '站内搜索', url: '/search/' }]}
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="section-eyebrow">Pagefind 全文检索</span>
+      <h1>站内搜索</h1>
+      <div class="search-page-bar">
+        <input type="search" id="page-search-input" placeholder="输入关键词：暮光加速、Clash、Shadowrocket、403、年付…" />
+        <button type="button" id="page-search-clear" class="btn btn-secondary">清空</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div id="page-search-status" class="sp-status">请输入关键词开始检索。</div>
+      <div id="page-search-results" class="sp-results"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3rem);
+  }
+  .search-page-bar {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 680px;
+    margin-top: 1rem;
+  }
+  .search-page-bar input {
+    flex: 1;
+    min-height: 46px;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  .sp-status {
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+  }
+  .sp-results {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 820px;
+  }
+</style>
+
+<script>
+  const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('page-search-clear');
+  const statusEl = document.getElementById('page-search-status');
+  const resultsEl = document.getElementById('page-search-results');
+
+  let pf: any = null;
+  async function loadPf() {
+    if (pf) return pf;
+    try {
+      const p = '/pagefind/pagefind.js';
+      pf = await import(/* @vite-ignore */ p);
+      await pf.init();
+      return pf;
+    } catch {
+      return null;
+    }
+  }
+
+  async function doSearch(q: string) {
+    if (!statusEl || !resultsEl) return;
+    const text = q.trim();
+    if (!text) {
+      statusEl.textContent = '请输入关键词开始检索。';
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const api = await loadPf();
+    if (!api) {
+      statusEl.textContent = '全文索引需在执行构建（npm run build 或 build:prod）后可用。';
+      return;
+    }
+    const res = await api.search(text);
+    statusEl.textContent = `找到 ${res.results.length} 条相关结果：`;
+    const items = await Promise.all(res.results.slice(0, 15).map((r: any) => r.data()));
+    resultsEl.innerHTML = items
+      .map(
+        (item: any) => `
+        <a href="${item.url}" class="pf-result-item">
+          <div class="pf-result-title">${item.meta?.title || item.url}</div>
+          <div class="pf-result-excerpt">${item.excerpt || ''}</div>
+        </a>`
+      )
+      .join('');
+  }
+
+  input?.addEventListener('input', () => doSearch(input.value));
+  clearBtn?.addEventListener('click', () => {
+    if (input) {
+      input.value = '';
+      input.focus();
+      doSearch('');
+    }
+  });
+</script>

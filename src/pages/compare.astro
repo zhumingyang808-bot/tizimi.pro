@@ -1,0 +1,317 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ALL_PLANS } from '../data/plans';
+
+const serializedAll = JSON.stringify(ALL_PLANS);
+---
+
+<BaseLayout
+  title="机场套餐对比中心：月付、年付与一次性价格计算 - 梯子迷"
+  description="梯子迷套餐对比中心：实时切换月付、年付、一次性不限时套餐，支持自由勾选 2–4 家品牌横向对比及每 GB 实际成本解释。"
+  canonicalPath="/compare/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '套餐对比中心', url: '/compare/' }]}
+>
+  <section class="cmp-hero">
+    <div class="container">
+      <span class="section-eyebrow">全站同步 · 全量套餐账本</span>
+      <h1>机场套餐价格对比中心</h1>
+      <p class="cmp-lead">
+        覆盖全站 {ALL_PLANS.length} 条已收录套餐记录。支持按付款周期过滤、按价格或每 GB 成本排序，并可自由勾选 2–4 个套餐同屏对比。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="cmp-box" id="full-compare-app" data-plans={serializedAll}>
+        <div class="cmp-controls">
+          <div class="cmp-tabs">
+            <button type="button" class="cmp-tab is-active" data-cycle="all">全部套餐</button>
+            <button type="button" class="cmp-tab" data-cycle="monthly">月付套餐</button>
+            <button type="button" class="cmp-tab" data-cycle="yearly">年付套餐</button>
+            <button type="button" class="cmp-tab" data-cycle="oneTime">一次性不限时</button>
+          </div>
+          <div class="cmp-sort">
+            <label for="cmp-sort-select">排序方式：</label>
+            <select id="cmp-sort-select">
+              <option value="rank">编辑推荐顺序</option>
+              <option value="price-asc">首次付款从低到高</option>
+              <option value="cpg-asc">每 GB 成本从低到高</option>
+              <option value="traffic-desc">流量额度从大到小</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cmp-sel-bar">
+          <span id="cmp-sel-count">已勾选 0 / 4 个套餐</span>
+          <button type="button" id="cmp-show-matrix" class="btn btn-sm btn-primary" disabled>生成横向对比表</button>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>选</th>
+                <th>推荐序</th>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>周期</th>
+                <th>实付金额</th>
+                <th>折算月均</th>
+                <th>流量</th>
+                <th>每GB参考</th>
+                <th>优惠码</th>
+                <th>入口</th>
+              </tr>
+            </thead>
+            <tbody id="full-cmp-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="full-cmp-matrix-wrap" class="matrix-wrap" hidden>
+          <div class="matrix-head-bar">
+            <h2>已选套餐横向参数对比</h2>
+            <button type="button" id="cmp-clear-sel" class="btn btn-sm btn-secondary">清除已选</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead id="full-matrix-head"></thead>
+              <tbody id="full-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmp-explain-grid">
+        <div class="ce-card">
+          <h3>为什么年付必须同时标出“实际年付额”？</h3>
+          <p>例如暮光加速轻量年付 109 元/年折算月均约 9.08 元，但用户下单时仍需一次性支付 109 元，不能误解为可按月支付 9.08 元。</p>
+        </div>
+        <div class="ce-card">
+          <h3>一次性流量包如何参与比较？</h3>
+          <p>一次性不限时流量无 30 天刷新重置，应按“总价 ÷ 总流量”计算单 GB 储备成本，适合低频或备用，不与月付均价混排。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cmp-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .cmp-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+    margin: 0;
+  }
+  .cmp-box {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+  }
+  .cmp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .cmp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .cmp-tab {
+    min-height: 38px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-main);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .cmp-tab.is-active {
+    background: var(--blue-royal);
+    color: #FFFFFF;
+    border-color: var(--blue-royal);
+  }
+  .cmp-sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .cmp-sort select {
+    min-height: 38px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+  }
+  .cmp-sel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--blue-soft);
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+  }
+  .matrix-wrap {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border-line);
+  }
+  .matrix-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .cmp-explain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .ce-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+  .ce-card h3 {
+    font-size: 1.05rem;
+  }
+  .ce-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+  }
+</style>
+
+<script>
+  const app = document.getElementById('full-compare-app');
+  if (app) {
+    const appEl = app;
+    const plans = JSON.parse(appEl.getAttribute('data-plans') || '[]');
+    const tbody = document.getElementById('full-cmp-tbody');
+    const sortSel = document.getElementById('cmp-sort-select') as HTMLSelectElement;
+    const countEl = document.getElementById('cmp-sel-count');
+    const showBtn = document.getElementById('cmp-show-matrix') as HTMLButtonElement;
+    const clearBtn = document.getElementById('cmp-clear-sel');
+    const matrixWrap = document.getElementById('full-cmp-matrix-wrap');
+    const mHead = document.getElementById('full-matrix-head');
+    const mBody = document.getElementById('full-matrix-body');
+
+    let cycle = 'all';
+    const selected = new Set<string>();
+
+    const cycleMap: Record<string, string> = {
+      monthly: '月付',
+      yearly: '年付',
+      oneTime: '一次性',
+      other: '定制',
+    };
+
+    function render() {
+      let list = cycle === 'all' ? [...plans] : plans.filter((p: any) => p.cycle === cycle);
+      const sortBy = sortSel.value;
+      list.sort((a: any, b: any) => {
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'cpg-asc') return (a.costPerGb ?? 999) - (b.costPerGb ?? 999);
+        if (sortBy === 'traffic-desc') return (b.trafficGb ?? 0) - (a.trafficGb ?? 0);
+        return a.brandRank - b.brandRank;
+      });
+
+      if (tbody) {
+        tbody.innerHTML = list
+          .map((p: any) => {
+            const checked = selected.has(p.id) ? 'checked' : '';
+            return `
+              <tr>
+                <td><input type="checkbox" class="fc-cb" data-id="${p.id}" ${checked} aria-label="对比 ${p.brandName} ${p.name}" /></td>
+                <td class="tabular-nums">${String(p.brandRank).padStart(2, '0')}</td>
+                <td><a href="/brands/${p.brandSlug}/" style="font-weight:600">${p.brandName}</a></td>
+                <td>${p.name}</td>
+                <td>${cycleMap[p.cycle] || p.cycle}</td>
+                <td class="tabular-nums"><strong>¥${p.price}</strong></td>
+                <td class="tabular-nums">${p.cycle === 'oneTime' ? '—' : p.monthlyEquivalent ? `¥${p.monthlyEquivalent}/月` : '暂未披露'}</td>
+                <td class="tabular-nums">${p.trafficGb ? `${p.trafficGb} GB` : '暂未披露'}</td>
+                <td class="tabular-nums">${p.costPerGb !== null ? `¥${p.costPerGb.toFixed(2)}` : '暂未披露'}</td>
+                <td>${p.coupon || '—'}</td>
+                <td><a href="${p.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-secondary">官网</a></td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      appEl.querySelectorAll('.fc-cb').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const el = e.target as HTMLInputElement;
+          const id = el.getAttribute('data-id') || '';
+          if (el.checked) {
+            if (selected.size >= 4) {
+              el.checked = false;
+              return;
+            }
+            selected.add(id);
+          } else {
+            selected.delete(id);
+          }
+          if (countEl) countEl.textContent = `已勾选 ${selected.size} / 4 个套餐`;
+          if (showBtn) showBtn.disabled = selected.size < 2;
+        });
+      });
+    }
+
+    appEl.querySelectorAll('.cmp-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cycle = btn.getAttribute('data-cycle') || 'all';
+        appEl.querySelectorAll('.cmp-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+        render();
+      });
+    });
+
+    sortSel?.addEventListener('change', render);
+
+    showBtn?.addEventListener('click', () => {
+      if (!matrixWrap || !mHead || !mBody) return;
+      const chosen = plans.filter((p: any) => selected.has(p.id));
+      if (chosen.length < 2) return;
+      matrixWrap.hidden = false;
+      mHead.innerHTML = `<tr><th>维度</th>${chosen.map((c: any) => `<th>${c.brandName} · ${c.name}</th>`).join('')}</tr>`;
+      const rows = [
+        { k: '实付金额', v: (c: any) => `¥${c.price}` },
+        { k: '计费周期', v: (c: any) => cycleMap[c.cycle] || c.cycle },
+        { k: '流量额度', v: (c: any) => (c.trafficGb ? `${c.trafficGb} GB` : '暂未披露') },
+        { k: '每GB参考', v: (c: any) => (c.costPerGb !== null ? `¥${c.costPerGb.toFixed(2)}/GB` : '暂未披露') },
+        { k: '优惠码', v: (c: any) => c.coupon || '暂无' },
+        { k: '官网入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">前往官网</a>` },
+      ];
+      mBody.innerHTML = rows
+        .map((r) => `<tr><td><strong>${r.k}</strong></td>${chosen.map((c: any) => `<td class="tabular-nums">${r.v(c)}</td>`).join('')}</tr>`)
+        .join('');
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      selected.clear();
+      if (matrixWrap) matrixWrap.hidden = true;
+      if (countEl) countEl.textContent = '已勾选 0 / 4 个套餐';
+      if (showBtn) showBtn.disabled = true;
+      render();
+    });
+
+    render();
+  }
+</script>

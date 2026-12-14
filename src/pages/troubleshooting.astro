@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const symptoms = [
+  {
+    code: '连不上 / 全部超时',
+    cat: '连接异常',
+    cause: '系统时间偏差、订阅过期未更新或本地代理端口冲突',
+    steps: '1. 校对系统时间至自动同步；2. 刷新订阅链接；3. 关闭其他安全软件或 VPN 冲突项。',
+    href: '/guides/tizi-sudden-disconnect-fix/',
+  },
+  {
+    code: '延迟很低但网页打不开 / 极慢',
+    cat: '速度与丢包',
+    cause: 'TCPing 仅测握手，不代表实际下行带宽或 DNS 解析顺畅',
+    steps: '1. 切换相邻地区节点；2. 开启 TUN 虚拟网卡模式；3. 检查是否开启了过严的全局拦截。',
+    href: '/guides/low-ping-slow-web-reason/',
+  },
+  {
+    code: '订阅更新失败 / HTTP 403',
+    cat: '订阅导入',
+    cause: '机场官网域名变更、User-Agent 被拦截或本地网络无法直连拉取面板',
+    steps: '1. 登录最新官网重新复制订阅；2. 尝试在浏览器打开订阅地址验证；3. 开启系统代理后更新。',
+    href: '/guides/subscription-403-timeout-fix/',
+  },
+  {
+    code: '手机热点正常，家用宽带连不上',
+    cat: '运营商与路由',
+    cause: '家庭宽带光猫/路由器开启了 IPv6 冲突、DNS 劫持或特定端口限制',
+    steps: '1. 在客户端关闭 IPv6 或改为 IPv4 优先；2. 更换公共 DoH DNS；3. 排查路由器防火墙策略。',
+    href: '/guides/hotspot-works-broadband-fails/',
+  },
+  {
+    code: '关闭客户端后电脑无法上网',
+    cat: '系统代理残留',
+    cause: '强退客户端或系统异常关机，导致 Windows/macOS 系统代理开关未自动还原',
+    steps: '1. 重新打开客户端再正常退出；2. Windows 进入“设置 → 网络和 Internet → 代理”关闭手动代理。',
+    href: '/guides/close-client-no-internet-fix/',
+  },
+];
+---
+
+<BaseLayout
+  title="故障排查中心：连不上、403、延迟低却慢怎么办 - 梯子迷"
+  description="梯子迷故障排查中心：按症状实时检索连接超时、订阅返回 403、宽带断流与关闭软件后无法上网的逐步排查路径。"
+  canonicalPath="/troubleshooting/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '故障排查中心', url: '/troubleshooting/' }]}
+>
+  <section class="ts-hero">
+    <div class="container">
+      <span class="section-eyebrow">症状检索 · 逐步排障</span>
+      <h1>梯子故障排查中心</h1>
+      <p class="ts-lead">
+        输入你当前遇到的报错提示或异常现象，快速定位原因并按步骤恢复网络连接。
+      </p>
+      <div class="ts-search-box">
+        <input type="search" id="ts-symptom-input" placeholder="输入症状关键词，如：403、连不上、宽带、断网、延迟…" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="ts-list" id="ts-list">
+        {symptoms.map((s) => (
+          <article class="ts-card" data-text={`${s.code} ${s.cat} ${s.cause} ${s.steps}`.toLowerCase()}>
+            <div class="ts-top">
+              <span class="tag tag-gold">{s.cat}</span>
+              <h2>{s.code}</h2>
+            </div>
+            <p><strong>常见根因：</strong>{s.cause}</p>
+            <p><strong>快速排查路径：</strong>{s.steps}</p>
+            <a href={s.href} class="btn btn-sm btn-secondary">查看完整图文排查步骤 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ts-hero {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .ts-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+  }
+  .ts-search-box {
+    max-width: 540px;
+    margin-top: 1.25rem;
+  }
+  .ts-search-box input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 1rem;
+    background: var(--bg-main);
+  }
+  .ts-list {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .ts-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+  }
+  .ts-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+  }
+  .ts-top h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .ts-card p {
+    font-size: 0.94rem;
+    color: var(--text-sub);
+    margin-bottom: 0.65rem;
+  }
+</style>
+
+<script>
+  const tsInput = document.getElementById('ts-symptom-input') as HTMLInputElement | null;
+  const tsCards = document.querySelectorAll('#ts-list .ts-card');
+  tsInput?.addEventListener('input', () => {
+    const q = tsInput.value.trim().toLowerCase();
+    tsCards.forEach((c) => {
+      const t = c.getAttribute('data-text') || '';
+      (c as HTMLElement).style.display = !q || t.includes(q) ? 'block' : 'none';
+    });
+  });
+</script>

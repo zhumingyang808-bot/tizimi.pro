@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) - 梯子迷"
+  description="抱歉，您访问的页面不存在或已被移动。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="notfound-section">
+    <div class="container nf-inner">
+      <span class="tag tag-gold">HTTP 404</span>
+      <h1>页面未找到</h1>
+      <p>您访问的地址可能已更名、移动或不存在。可以通过以下核心入口继续浏览：</p>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-primary">返回梯子迷首页</a>
+        <a href="/tuijian/" class="btn btn-secondary">查看梯子排行榜</a>
+        <a href="/guides/" class="btn btn-secondary">使用指南总览</a>
+        <a href="/search/" class="btn btn-secondary">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound-section {
+    padding-block: clamp(4rem, 10vw, 7rem);
+    text-align: center;
+  }
+  .nf-inner {
+    max-width: 580px;
+  }
+  .nf-inner h1 {
+    margin-top: 0.85rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  .nf-inner p {
+    color: var(--text-sub);
+    margin-bottom: 1.75rem;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>

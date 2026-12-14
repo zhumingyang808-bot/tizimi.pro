@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="关于本站 - 梯子迷"
+  description="了解梯子迷（tizimi.pro）的定位、编辑原则、数据核对规范以及跨平台客户端内容覆盖范围。"
+  canonicalPath="/about/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '关于本站', url: '/about/' }]}
+>
+  <section class="legal-page">
+    <div class="container legal-inner">
+      <span class="section-eyebrow">站点说明</span>
+      <h1>关于梯子迷</h1>
+      <p><strong>梯子迷（tizimi.pro）</strong>是一个专注于梯子推荐、机场评测、VPN 选购、客户端软件教程与网络知识科普的独立中文内容平台。</p>
+      <h2>我们的核心工作方式</h2>
+      <ul>
+        <li><strong>全站数据一致性：</strong>全站展示的 30 家机场品牌名称、套餐价格、流量额度、优惠码及官网入口均实时同步更新，确保首页、排行榜、对比工具与品牌详情页保持一致。</li>
+        <li><strong>明确区分付款周期：</strong>年付套餐同时展示实际年付总额与折算月均参考，一次性不限时套餐不混入月付均价排行。</li>
+        <li><strong>尊重事实边界：</strong>对尚未披露的字段如实标注“暂未披露”，不虚构测速截图、用户评价或虚假销量数据。</li>
+      </ul>
+      <h2>内容覆盖范围</h2>
+      <p>本站涵盖 Windows、macOS、iPhone 与 Android 四大终端的代理客户端配置、IPLC/IEPL 专线原理、AI 工具与流媒体网络条件、以及常见断连与 403 故障排查。</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-page { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .legal-inner { max-width: 820px; background: #FFFFFF; border: 1px solid var(--border-line); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 2.75rem); }
+  .legal-inner h2 { margin-top: 1.75rem; font-size: 1.25rem; }
+  .legal-inner ul { padding-left: 1.25rem; display: grid; gap: 0.55rem; color: var(--text-sub); }
+</style>

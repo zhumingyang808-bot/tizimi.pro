@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="梯子迷标志">
+  <defs>
+    <linearGradient id="tzm-ring" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2455E6"/>
+      <stop offset="65%" stop-color="#173BB3"/>
+      <stop offset="100%" stop-color="#10204A"/>
+    </linearGradient>
+    <linearGradient id="tzm-gold" x1="20" y1="16" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7C687"/>
+      <stop offset="100%" stop-color="#C99B58"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="23.5" stroke="#EFF5FF" stroke-width="6"/>
+  <path d="M51.2 19.5A23 23 0 1 0 54.5 34.8" stroke="url(#tzm-ring)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M43.8 13.8A21.5 21.5 0 0 1 53.3 28.8" stroke="url(#tzm-gold)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M19.5 43.2H29.5V35.2H37.8V27.2H47.2" stroke="url(#tzm-ring)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.8 27.2H47.2" stroke="url(#tzm-gold)" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="47.2" cy="27.2" r="3.2" fill="url(#tzm-gold)"/>
+</svg>

@@ -1,0 +1,78 @@
+---
+export interface Props {
+  device: 'windows' | 'macos' | 'iphone' | 'android';
+}
+
+const { device } = Astro.props;
+---
+
+<div class="device-iso-wrap" aria-hidden="true">
+  {device === 'windows' && (
+    <svg viewBox="0 0 180 120" fill="none">
+      <ellipse cx="90" cy="104" rx="58" ry="10" fill="rgba(36,85,230,0.08)"/>
+      <!-- Isometric Laptop Base -->
+      <polygon points="32,82 95,62 152,84 88,104" fill="#DCE6F5" stroke="#2455E6" stroke-width="1.5"/>
+      <polygon points="48,82 95,67 136,83 89,98" fill="#EFF5FF"/>
+      <!-- Isometric Screen -->
+      <polygon points="32,82 32,26 95,6 95,62" fill="#10204A" stroke="#2455E6" stroke-width="1.5"/>
+      <polygon points="38,76 38,31 89,14 89,59" fill="#2455E6"/>
+      <path d="M46 46L63 40V54L46 60V46ZM67 39L82 34V47L67 52V39Z" fill="#83C9FA" opacity="0.85"/>
+      <line x1="32" y1="26" x2="95" y2="6" stroke="#C99B58" stroke-width="2"/>
+    </svg>
+  )}
+  {device === 'macos' && (
+    <svg viewBox="0 0 180 120" fill="none">
+      <ellipse cx="90" cy="104" rx="58" ry="10" fill="rgba(23,59,179,0.08)"/>
+      <!-- Sleek Unibody Aluminum Base -->
+      <polygon points="34,84 96,64 150,84 88,104" fill="#E6ECF5" stroke="#173BB3" stroke-width="1.4"/>
+      <!-- Slim Display -->
+      <polygon points="34,84 34,26 96,6 96,64" fill="#FFFFFF" stroke="#173BB3" stroke-width="1.5"/>
+      <polygon points="40,77 40,31 90,14 90,60" fill="#10204A"/>
+      <circle cx="65" cy="46" r="14" stroke="#83C9FA" stroke-width="3" fill="none"/>
+      <circle cx="65" cy="46" r="17" stroke="#C99B58" stroke-width="1.2" fill="none"/>
+    </svg>
+  )}
+  {device === 'iphone' && (
+    <svg viewBox="0 0 180 120" fill="none">
+      <ellipse cx="90" cy="105" rx="42" ry="9" fill="rgba(16,32,74,0.10)"/>
+      <!-- Isometric Phone Body -->
+      <polygon points="62,22 108,8 122,16 76,30" fill="#D5E0F0"/>
+      <polygon points="62,22 76,30 76,102 62,94" fill="#10204A"/>
+      <polygon points="76,30 122,16 122,88 76,102" fill="#FFFFFF" stroke="#10204A" stroke-width="1.8"/>
+      <polygon points="81,35 117,24 117,83 81,94" fill="#2455E6"/>
+      <circle cx="99" cy="58" r="11" stroke="#C99B58" stroke-width="2" fill="none"/>
+      <path d="M94 61H104M99 56V66" stroke="#83C9FA" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  )}
+  {device === 'android' && (
+    <svg viewBox="0 0 180 120" fill="none">
+      <ellipse cx="90" cy="105" rx="44" ry="9" fill="rgba(201,155,88,0.12)"/>
+      <!-- Isometric Android Slab -->
+      <polygon points="58,20 112,8 124,16 70,28" fill="#E8EEF7"/>
+      <polygon points="58,20 70,28 70,102 58,94" fill="#C99B58"/>
+      <polygon points="70,28 124,16 124,88 70,102" fill="#FFFFFF" stroke="#2455E6" stroke-width="1.6"/>
+      <polygon points="75,33 119,23 119,82 75,93" fill="#EFF5FF"/>
+      <rect x="83" y="42" width="26" height="8" rx="3" fill="#2455E6" transform="skewY(-12)"/>
+      <rect x="83" y="55" width="26" height="8" rx="3" fill="#83C9FA" transform="skewY(-12)"/>
+      <rect x="83" y="68" width="18" height="8" rx="3" fill="#C99B58" transform="skewY(-12)"/>
+    </svg>
+  )}
+</div>
+
+<style>
+  .device-iso-wrap {
+    width: 100%;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #F8FAFD 0%, #EFF5FF 100%);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-line);
+    margin-bottom: 1rem;
+  }
+  .device-iso-wrap svg {
+    width: 165px;
+    height: 106px;
+  }
+</style>

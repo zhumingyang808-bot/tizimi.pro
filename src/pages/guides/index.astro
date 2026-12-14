@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const guides = await getCollection('guides');
+const reviews = await getCollection('reviews');
+
+const categories = ['全部', '核心专题', '设备指南', '客户端教程', '套餐消费', '网络知识', '故障排查', '风险专题'];
+---
+
+<BaseLayout
+  title="使用指南与原创长文总览 - 梯子迷"
+  description="梯子迷全部原创专题、设备选购指南、客户端教程、套餐消费分析、网络知识与故障排查文章汇总。"
+  canonicalPath="/guides/"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '使用指南', url: '/guides/' }]}
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="section-eyebrow">编辑部原创内容库</span>
+      <h1>使用指南与专题总览</h1>
+      <p class="page-lead">
+        按搜索意图与实际需求分类整理，目前已上线 {guides.length} 篇专题与教程、{reviews.length} 篇品牌深度评测。
+      </p>
+      <div class="cat-pills" id="guide-cat-pills">
+        {categories.map((c, idx) => (
+          <button type="button" class={`cat-pill ${idx === 0 ? 'is-active' : ''}`} data-cat={c}>{c}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="guides-grid" id="guides-grid">
+        {guides.map((g) => (
+          <a href={`/guides/${g.slug}/`} class="guide-card" data-category={g.data.category}>
+            <div class="gc-meta">
+              <span class="tag">{g.data.category}</span>
+              <span>{g.data.readingMinutes} 分钟</span>
+            </div>
+            <h2>{g.data.title}</h2>
+            <p>{g.data.summary}</p>
+            <span class="gc-read">阅读全文 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-line);
+    padding-block: clamp(2rem, 4vw, 3.25rem);
+  }
+  .page-lead {
+    color: var(--text-sub);
+    max-width: 68ch;
+  }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .cat-pill {
+    min-height: 38px;
+    padding: 0.4rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cat-pill.is-active {
+    background: var(--blue-royal);
+    color: #FFFFFF;
+    border-color: var(--blue-royal);
+  }
+  .guides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+  .guide-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+  }
+  .guide-card:hover {
+    border-color: var(--blue-royal);
+    box-shadow: var(--shadow-card);
+  }
+  .gc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    margin-bottom: 0.65rem;
+  }
+  .guide-card h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  .guide-card p {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+  }
+  .gc-read {
+    margin-top: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--blue-royal);
+  }
+</style>
+
+<script>
+  const pills = document.querySelectorAll('.cat-pill');
+  const cards = document.querySelectorAll('.guide-card');
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const cat = pill.getAttribute('data-cat');
+      pills.forEach((p) => p.classList.toggle('is-active', p === pill));
+      cards.forEach((card) => {
+        const cardCat = card.getAttribute('data-category');
+        (card as HTMLElement).style.display = cat === '全部' || cardCat === cat ? 'flex' : 'none';
+      });
+    });
+  });
+</script>
