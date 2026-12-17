@@ -1,5 +1,35 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const brandsSource = fs.readFileSync(path.resolve('./src/data/brands.ts'), 'utf8');
+const affiliateUrls = new Set(
+  Array.from(brandsSource.matchAll(/registerUrl:\s*['"]([^'"]+)['"]/g), (m) => m[1])
+);
+
+function isAffiliateHref(href) {
+  if (!href || typeof href !== 'string') return false;
+  if (affiliateUrls.has(href)) return true;
+  return /aff\.com|aff\.cc|xingdaomeng\.com|\/#\/\?code=|\/#\/register\?code=/i.test(href);
+}
+
+function rehypeAffiliateLinks() {
+  return (tree) => {
+    const visit = (node) => {
+      if (node && node.type === 'element' && node.tagName === 'a' && node.properties?.href) {
+        if (isAffiliateHref(node.properties.href)) {
+          node.properties.target = '_blank';
+          node.properties.rel = 'sponsored nofollow noopener noreferrer';
+        }
+      }
+      if (Array.isArray(node?.children)) {
+        for (const child of node.children) visit(child);
+      }
+    };
+    visit(tree);
+  };
+}
 
 const isProdIndexable = process.env.PUBLIC_INDEXABLE === 'true';
 const outDir = process.env.ASTRO_OUT_DIR || (isProdIndexable ? 'dist-prod' : 'dist');
@@ -37,6 +67,9 @@ export default defineConfig({
   site: 'https://tizimi.pro',
   outDir,
   trailingSlash: 'always',
+  markdown: {
+    rehypePlugins: [rehypeAffiliateLinks],
+  },
   build: {
     format: 'directory',
   },

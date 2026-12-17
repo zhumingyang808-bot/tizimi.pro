@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
 import { BRANDS, FEATURED_BRANDS, getBrandEntryPlan } from '../data/brands';
 import { SCENARIO_CARDS } from '../data/categories';
 
@@ -132,7 +133,7 @@ const oneTimeBrands = BRANDS.filter((b) => b.oneTimePlans.length > 0);
               </div>
               <div class="fr-btns">
                 <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-secondary">详情</a>
-                <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">官网</a>
+                <AffiliateLink href={brand.registerUrl} class="btn btn-sm btn-primary">官网</AffiliateLink>
               </div>
             </li>
           );

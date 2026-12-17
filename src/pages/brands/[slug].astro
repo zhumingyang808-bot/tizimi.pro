@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
 import { BRANDS, getBrandEntryPlan, type BrandRecord } from '../../data/brands';
 
 export function getStaticPaths() {
@@ -48,14 +49,12 @@ const breadcrumbs = [
         <p class="bh-desc">{brand.description}</p>
         <div class="bh-actions">
           <a href="#plans-section" class="btn btn-secondary">查看全部套餐</a>
-          <a
+          <AffiliateLink
             href={brand.registerUrl}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
             class="btn btn-primary"
           >
             前往 {brand.name} 官网
-          </a>
+          </AffiliateLink>
           {brand.reviewSlug && (
             <a href={`/reviews/${brand.reviewSlug}/`} class="btn btn-gold">
               阅读长篇深度评测 →
@@ -181,15 +180,13 @@ const breadcrumbs = [
             优惠码：<strong>{brand.coupon || '暂无'}</strong>
           </p>
           {brand.couponNote && <p class="sticky-note">{brand.couponNote}</p>}
-          <a
+          <AffiliateLink
             href={brand.registerUrl}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
             class="btn btn-primary"
             style="width:100%"
           >
             前往 {brand.name} 官网
-          </a>
+          </AffiliateLink>
           <a href="/compare/" class="btn btn-secondary" style="width:100%;margin-top:0.65rem">
             与其他品牌横向对比
           </a>

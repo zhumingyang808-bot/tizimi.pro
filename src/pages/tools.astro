@@ -451,7 +451,7 @@ const brandToolData = BRANDS.map((b) => {
         { k: '代表流量', v: (c: any) => (c.trafficGb ? `${c.trafficGb} GB` : '暂未披露') },
         { k: '线路说明', v: (c: any) => c.lineType },
         { k: '优惠码', v: (c: any) => c.coupon },
-        { k: '官方入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">官网</a>` },
+        { k: '官方入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-sm btn-primary">官网</a>` },
       ];
       t5Body.innerHTML = rows
         .map((r) => `<tr><td><strong>${r.k}</strong></td>${chosen.map((c: any) => `<td class="tabular-nums">${r.v(c)}</td>`).join('')}</tr>`)

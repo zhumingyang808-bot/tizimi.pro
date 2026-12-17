@@ -249,7 +249,7 @@ const serializedAll = JSON.stringify(ALL_PLANS);
                 <td class="tabular-nums">${p.trafficGb ? `${p.trafficGb} GB` : '暂未披露'}</td>
                 <td class="tabular-nums">${p.costPerGb !== null ? `¥${p.costPerGb.toFixed(2)}` : '暂未披露'}</td>
                 <td>${p.coupon || '—'}</td>
-                <td><a href="${p.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-secondary">官网</a></td>
+                <td><a href="${p.registerUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-sm btn-secondary">官网</a></td>
               </tr>
             `;
           })
@@ -297,7 +297,7 @@ const serializedAll = JSON.stringify(ALL_PLANS);
         { k: '流量额度', v: (c: any) => (c.trafficGb ? `${c.trafficGb} GB` : '暂未披露') },
         { k: '每GB参考', v: (c: any) => (c.costPerGb !== null ? `¥${c.costPerGb.toFixed(2)}/GB` : '暂未披露') },
         { k: '优惠码', v: (c: any) => c.coupon || '暂无' },
-        { k: '官网入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">前往官网</a>` },
+        { k: '官网入口', v: (c: any) => `<a href="${c.registerUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-sm btn-primary">前往官网</a>` },
       ];
       mBody.innerHTML = rows
         .map((r) => `<tr><td><strong>${r.k}</strong></td>${chosen.map((c: any) => `<td class="tabular-nums">${r.v(c)}</td>`).join('')}</tr>`)

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import DeviceIllustration from '../components/DeviceIllustration.astro';
 import HomeCompareWidget from '../components/HomeCompareWidget.astro';
 import HomeQuickCalc from '../components/HomeQuickCalc.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
 import { BRANDS, FEATURED_BRANDS, getBrandEntryPlan } from '../data/brands';
 import { CLIENTS } from '../data/clients';
 import { DEVICE_CARDS, SCENARIO_CARDS } from '../data/categories';
@@ -200,14 +201,12 @@ const featuredGuides = guides.slice(0, 5);
             <div class="spot-cta-price tabular-nums">¥15<span>/月起</span></div>
             <p class="spot-cta-note">用优惠码 <code>kl888</code> 折后月狸参考 ¥12/月、小狸参考 ¥17.6/月（以结算页为准）。</p>
             <div class="spotlight-actions">
-              <a
+              <AffiliateLink
                 href={leadBrand.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
                 class="btn btn-gold spot-btn-full"
               >
                 前往官网 →
-              </a>
+              </AffiliateLink>
               <a href={`/reviews/${leadBrand.reviewSlug}/`} class="btn spot-btn-outline spot-btn-full">
                 查看深度评测
               </a>
@@ -279,14 +278,12 @@ const featuredGuides = guides.slice(0, 5);
                 <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-secondary">
                   {brand.featured ? '详细评测' : '品牌资料'}
                 </a>
-                <a
+                <AffiliateLink
                   href={brand.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
                   class={`btn btn-sm ${isTop1 ? 'btn-gold' : 'btn-primary'}`}
                 >
                   官网入口
-                </a>
+                </AffiliateLink>
               </div>
             </li>
           );
@@ -414,7 +411,7 @@ const featuredGuides = guides.slice(0, 5);
 
               <div class="mag-actions">
                 <a href={`/brands/${brand.slug}/`} class="btn btn-sm btn-secondary">查看评测</a>
-                <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer sponsored" class="btn btn-sm btn-primary">官网入口</a>
+                <AffiliateLink href={brand.registerUrl} class="btn btn-sm btn-primary">官网入口</AffiliateLink>
               </div>
             </article>
           );
